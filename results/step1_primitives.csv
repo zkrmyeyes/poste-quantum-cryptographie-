@@ -1,0 +1,4 @@
+scheme,pk_bytes,sig_bytes,verify_median_us,verify_p95_us,verify_p99_us,runs
+ed25519,32,64,296.7,510.9,561.0,1000
+ml-dsa-44,1312,2420,275.1,376.6,433.2,1000
+hybrid-ed25519+ml-dsa-44,1344,2484,474.4,793.3,1021.9,1000
