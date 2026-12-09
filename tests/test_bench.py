@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from pqlab.bench import MODES, count_verifications, make_cell  # noqa: E402
+from pqlab.bench import MODES, count_verifications, make_cell, measure_interleaved  # noqa: E402
 from pqlab.canon import CBOR, JSON  # noqa: E402
 from pqlab.schemes import SCHEMES  # noqa: E402
 
@@ -31,3 +31,14 @@ def test_instrumentation_is_removed_afterwards():
 def test_bytes_served_ordering():
     b = {m: make_cell("ml-dsa-44", CBOR, 1, m).bytes_served for m in MODES}
     assert b["partial"] < b["complete_steady"] < b["complete_rotation"]
+
+
+def test_measure_interleaved_samples_and_cleanup():
+    import gc
+    cells = [make_cell("ed25519", CBOR, 1, "partial"), make_cell("ml-dsa-44", CBOR, 1, "partial")]
+    totals, crypto = measure_interleaved(cells, runs=20, block=10, seed=1, spin_seconds=0.05)
+    assert [len(x) for x in totals] == [20, 20]            # runs mesures par cellule
+    assert all(len(c) >= 4 for c in crypto)
+    assert all(v > 0 for x in totals for v in x)
+    assert gc.isenabled()                                  # le ramasse-miettes est reactive
+    assert "verify" not in SCHEMES["ed25519"].__dict__     # instrumentation retiree

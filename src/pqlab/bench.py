@@ -7,6 +7,9 @@
 """
 from __future__ import annotations
 
+import gc
+import random
+import sys
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -105,3 +108,60 @@ def measure(call, runs: int, warmup: int = 50):
         crypto.append(st["ns"])
     crypto.sort()
     return totals, crypto[len(crypto) // 2]
+
+
+# ---------- mesure ENTRELACEE (robuste a la derive de la machine) ---------------------------------------
+def boost_priority() -> bool:
+    """Windows : priorite elevee du processus (moins d'interruptions). Sans effet ailleurs. Retourne True si applique."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.GetCurrentProcess.restype = wintypes.HANDLE            # sans ces types, le handle est tronque (64 bits)
+        k.SetPriorityClass.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        k.SetPriorityClass.restype = wintypes.BOOL
+        return bool(k.SetPriorityClass(k.GetCurrentProcess(), 0x00000080))   # HIGH_PRIORITY_CLASS
+    except Exception:
+        return False
+
+
+def spin(cells, seconds: float) -> None:
+    """Echauffement : fait travailler le processeur (frequence, caches) avant de mesurer."""
+    end = time.perf_counter() + seconds
+    i = 0
+    while time.perf_counter() < end:
+        cells[i % len(cells)].call()
+        i += 1
+
+
+def measure_interleaved(cells, runs: int, block: int = 20, seed: int = 0, spin_seconds: float = 2.0):
+    """Mesure TOUTES les cellules en alternance : a chaque tour, chaque cellule (ordre aleatoire) est mesuree
+    `block` fois. Une derive lente de la machine (frequence, chaleur, taches de fond) touche donc toutes les
+    cellules de la meme facon, au lieu de favoriser celles mesurees en premier.
+    Retourne (temps totaux en ns par cellule, temps cryptographiques en ns par cellule).
+    Le ramasse-miettes est desactive pendant la mesure (comme timeit)."""
+    rng = random.Random(seed)
+    totals = [[] for _ in cells]
+    crypto = [[] for _ in cells]
+    gc.collect()
+    gc.disable()
+    try:
+        spin(cells, spin_seconds)
+        for _ in range(max(1, runs // block)):
+            order = list(range(len(cells)))
+            rng.shuffle(order)
+            for k in order:
+                call = cells[k].call
+                for _ in range(block):                      # passe NON instrumentee : le temps total
+                    t0 = time.perf_counter_ns()
+                    call()
+                    totals[k].append(time.perf_counter_ns() - t0)
+                for _ in range(max(2, block // 5)):         # passe instrumentee : la part cryptographique
+                    with instrument() as st:
+                        call()
+                    crypto[k].append(st["ns"])
+    finally:
+        gc.enable()
+    return totals, crypto
