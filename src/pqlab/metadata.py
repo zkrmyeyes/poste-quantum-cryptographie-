@@ -129,7 +129,10 @@ class Repository:
 
 def build_repository(name: str, keyset: KeySet, encoding: str, *, image_name: str, image_bytes: bytes,
                      hardware_id: str, release_counter: int, ecu_id: str | None = None,
-                     now: datetime = DEFAULT_NOW) -> Repository:
+                     now: datetime = DEFAULT_NOW, version: int = 1,
+                     root_raw: bytes | None = None) -> Repository:
+    """`version` : numero de version de TOUS les fichiers (1 par defaut ; 2 apres une rotation, etc.).
+    `root_raw` : Root deja signee (rotation) a utiliser a la place d'une Root generee ici."""
     if name not in REPOS:
         raise ValueError(f"depot inconnu : {name!r}")
     sch = keyset.scheme_name
@@ -141,10 +144,14 @@ def build_repository(name: str, keyset: KeySet, encoding: str, *, image_name: st
         repo.signed[role], repo.files[role] = signed, raw
         return raw
 
-    emit("root", root_signed(keyset, 1, now))
-    emit("targets", targets_signed(name, image_name, image_bytes, hardware_id, release_counter, ecu_id, 1, now))
-    snap_raw = emit("snapshot", snapshot_signed(1, encoding, 1, now))
-    emit("timestamp", timestamp_signed(snap_raw, 1, encoding, 1, now))
+    if root_raw is None:
+        emit("root", root_signed(keyset, version, now))
+    else:
+        repo.signed["root"], repo.files["root"] = deserialize(root_raw, encoding)["signed"], root_raw
+    emit("targets", targets_signed(name, image_name, image_bytes, hardware_id, release_counter, ecu_id,
+                                   version, now))
+    snap_raw = emit("snapshot", snapshot_signed(version, encoding, version, now))
+    emit("timestamp", timestamp_signed(snap_raw, version, encoding, version, now))
     assert tuple(repo.files) == ROLES
     return repo
 

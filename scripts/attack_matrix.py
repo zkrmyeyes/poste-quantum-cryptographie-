@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from pqlab.attacks import ATTACKS, expected, outcome  # noqa: E402
+from pqlab.rotation import ROTATION_SCENARIOS, expected_rotation, outcome_rotation  # noqa: E402
 from pqlab.schemes import SCHEMES, check_backend  # noqa: E402
 
 SHORT = {"ed25519": "ed25519", "ml-dsa-44": "ml-dsa-44", "hybrid-ed25519+ml-dsa-44": "hybride"}
@@ -34,6 +35,20 @@ def main():
             if attack not in LEGIT and got == "ACCEPTED":
                 cell = "ACCEPTE <== ATTAQUE REUSSIE"
             if got != expected(attack, s):
+                cell += " [INATTENDU]"
+                problems += 1
+            row += f"{cell:<36}"
+        print(row)
+    print("\nRotation de la Root (T12) :")
+    print("-" * (26 + 36 * len(schemes)))
+    for name in ROTATION_SCENARIOS:
+        row = f"{name:<26}"
+        for s in schemes:
+            got = outcome_rotation(name, s, args.encoding)
+            cell = "ACCEPTE" if got == "ACCEPTED" else f"rejete ({got})"
+            if name == "rotation_hijack_classical" and got == "ACCEPTED":
+                cell = "ACCEPTE <== ATTAQUE REUSSIE"
+            if got != expected_rotation(name, s):
                 cell += " [INATTENDU]"
                 problems += 1
             row += f"{cell:<36}"

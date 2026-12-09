@@ -9,12 +9,16 @@ Codes d'erreur : malformed, bad-type, signature-threshold, expired, rollback, ro
 snapshot-mismatch, targets-version-mismatch, ecu-mismatch, hardware-mismatch, release-rollback,
 director-image-mismatch, image-mismatch.
 
-Hors perimetre ici : rotation de la Root (tache T12), commit des nouvelles versions apres installation.
+Rotation de la Root (T12) : files["root_updates"] = liste ordonnee des Root v(N+1), v(N+2)... Chaque nouvelle Root
+doit etre signee par un seuil de cles de la Root PRECEDENTE ET par un seuil de cles d'elle-meme.
+adopt_root() memorise la nouvelle Root de confiance. Un ECU a verification PARTIELLE ne traite pas la Root.
+
+Hors perimetre : commit des autres versions (timestamp, snapshot, targets) apres installation.
 """
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 
 from .canon import JSON, deserialize, serialize
@@ -78,8 +82,11 @@ def _bytes(x, encoding: str):
         return None
 
 
-def _count_valid(file_obj: dict, encoding: str, key_table: dict, keyids: list, threshold: int) -> None:
-    """Exige `threshold` signatures valides de cles DISTINCTES, parmi les cles autorisees pour le role."""
+def _count_valid(file_obj: dict, encoding: str, key_table: dict, keyids: list, threshold: int,
+                 cache: dict | None = None) -> None:
+    """Exige `threshold` signatures valides de cles DISTINCTES, parmi les cles autorisees pour le role.
+    `cache` (keyid -> bool) evite de reverifier la meme signature pour un second groupe de cles
+    (rotation de Root : une cle commune a l'ancienne et a la nouvelle Root n'est verifiee qu'une fois)."""
     try:
         msg = serialize(file_obj["signed"], encoding)   # le verificateur RE-SERIALISE `signed`
     except TypeError as e:
@@ -97,7 +104,15 @@ def _count_valid(file_obj: dict, encoding: str, key_table: dict, keyids: list, t
         name = _SCHEME_BY_FORMAT.get((key.get("keytype"), key.get("scheme")))
         pk = _bytes(key.get("keyval", {}).get("public"), encoding)
         sig = _bytes(s.get("sig"), encoding)
-        if name and pk is not None and sig is not None and SCHEMES[name].verify(pk, msg, sig):
+        if not (name and pk is not None and sig is not None):
+            continue
+        if cache is not None and kid in cache:
+            ok = cache[kid]
+        else:
+            ok = SCHEMES[name].verify(pk, msg, sig)
+            if cache is not None:
+                cache[kid] = ok
+        if ok:
             valid.add(kid)
     if len(valid) < threshold:
         raise VerificationError("signature-threshold", f"{len(valid)}/{threshold} signatures valides")
@@ -136,10 +151,41 @@ def _check_image(entry: dict, image_bytes: bytes, encoding: str) -> None:
         raise VerificationError("image-mismatch", "taille ou SHA-256 de l'image incorrects")
 
 
+# ---------- rotation de la Root (T12) ------------------------------------------------------------
+def _resolve_root(repo: str, files: dict, encoding: str, state: EcuState):
+    """Applique la chaine files['root_updates'] a partir de la Root de confiance. Retourne (signed, octets)."""
+    raw = state.trusted_roots[repo]
+    cur = _decode(raw, encoding)["signed"]
+    for upd_raw in files.get("root_updates", []):
+        upd = _decode(upd_raw, encoding)
+        new = upd["signed"]
+        if new.get("_type") != "root":
+            raise VerificationError("bad-type", "la mise a jour de Root n'est pas une Root")
+        if new.get("version") != cur["version"] + 1:
+            raise VerificationError("root-version", f"attendu {cur['version'] + 1}, recu {new.get('version')}")
+        old_role, new_role = cur["roles"]["root"], new["roles"]["root"]
+        cache: dict = {}
+        _count_valid(upd, encoding, cur["keys"], old_role["keyids"], old_role["threshold"], cache)   # ancienne Root
+        _count_valid(upd, encoding, new["keys"], new_role["keyids"], new_role["threshold"], cache)   # nouvelle Root
+        cur, raw = new, upd_raw
+    return cur, raw
+
+
+def adopt_root(state: EcuState, repo: str, files: dict, encoding: str, now: datetime) -> EcuState:
+    """Apres verification reussie : l'ECU memorise la nouvelle Root (et sa version) comme Root de confiance."""
+    try:
+        cur, raw = _resolve_root(repo, files, encoding, state)
+    except (KeyError, TypeError, AttributeError) as e:
+        raise VerificationError("malformed", repr(e)[:80])
+    _check_header(cur, "root", now, state.versions.get((repo, "root"), 0))
+    return replace(state, trusted_roots={**state.trusted_roots, repo: raw},
+                   versions={**state.versions, (repo, "root"): cur["version"]})
+
+
 # ---------- un depot -----------------------------------------------------------------------------
 def verify_repo(repo: str, files: dict, encoding: str, state: EcuState, now: datetime) -> dict:
     """Verifie Root, Timestamp, Snapshot, Targets d'un depot. Retourne le contenu `signed` des Targets."""
-    trusted = _decode(state.trusted_roots[repo], encoding)["signed"]
+    trusted, trusted_raw = _resolve_root(repo, files, encoding, state)   # Root de confiance, apres rotations
 
     def keys_of(role):
         r = trusted["roles"][role]
@@ -148,12 +194,17 @@ def verify_repo(repo: str, files: dict, encoding: str, state: EcuState, now: dat
     def stored(role):
         return state.versions.get((repo, role), 0)
 
-    # 1. Root : verifiee avec la Root de confiance (la rotation est geree par la tache T12)
-    root_file = _decode(files["root"], encoding)
-    _count_valid(root_file, encoding, *keys_of("root"))
-    _check_header(root_file["signed"], "root", now, stored("root"))
-    if root_file["signed"]["version"] != trusted["version"]:
-        raise VerificationError("root-changed", "rotation de Root non geree (tache T12)")
+    # 1. Root : la Root de confiance (apres rotations) ne doit pas etre expiree. Un fichier Root servi
+    #    IDENTIQUE a la Root de confiance est deja verifie (a l'installation ou par la chaine de rotation) ;
+    #    un fichier Root DIFFERENT doit etre signe par la Root de confiance et en etre la derniere version.
+    _check_header(trusted, "root", now, stored("root"))
+    served = files.get("root")
+    if served is not None and served != trusted_raw:
+        root_file = _decode(served, encoding)
+        _count_valid(root_file, encoding, *keys_of("root"))
+        _check_header(root_file["signed"], "root", now, stored("root"))
+        if root_file["signed"]["version"] != trusted["version"]:
+            raise VerificationError("root-changed", "la Root servie n'est pas la derniere Root de la chaine")
 
     # 2. Timestamp
     ts_file = _decode(files["timestamp"], encoding)
