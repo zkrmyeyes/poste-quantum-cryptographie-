@@ -21,7 +21,8 @@ p{margin:5px 0 8px}
 h2,h3{page-break-after:avoid;break-after:avoid}
 svg{page-break-inside:avoid;break-inside:avoid}
 .avoid{page-break-inside:avoid;break-inside:avoid}
-table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:9.5pt;page-break-inside:avoid}
+table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:9.5pt}
+tr{page-break-inside:avoid;break-inside:avoid}
 th{background:var(--navy);color:#fff;text-align:left;padding:5px 7px;font-weight:600}
 td{padding:4px 7px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:nth-child(even) td{background:#f8fafc}
@@ -97,7 +98,7 @@ svg text{font-family:"Segoe UI",Arial,sans-serif}
   <div>
     <div style="font-size:12pt;margin-bottom:6px"><b>Guide complet pour le coéquipier qui rédige le rapport</b></div>
     <div class="who">Tout ce qui a été fait, comment le relancer de zéro, comment le comprendre et l'expliquer.<br>
-    Version du 15 décembre 2026 · Soutenance : mardi 22 décembre 2026, 13h30</div>
+    Version du 15 décembre 2026 · Rapport au jury : mercredi 16 décembre · Soutenance : mardi 22 décembre 2026, 13h30</div>
   </div>
 </div>
 
@@ -312,8 +313,10 @@ d'accord.</p>
 chacune pèse 2 420 octets au lieu de 64 : c'est tout le sujet du projet.</div>
 
 <h3>3.3 Le TAP 21 : comment TUF prévoit les signatures post-quantiques</h3>
-<p>Le <b>TAP 21</b> est une proposition d'évolution de TUF (brouillon, pull request 195 du dépôt
-<code>theupdateframework/taps</code>). Elle dit qu'avec ML-DSA on ne signe pas directement les métadonnées, mais une
+<p>Le <b>TAP 21</b> est une proposition d'évolution de TUF : fichier <code>tap21.md</code> (statut <b>Draft</b>,
+Last-Modified 2026-04-30), pull request 195 du dépôt <code>theupdateframework/taps</code>, dernier commit
+<code>070e030a</code> du 28 mai 2026, fusionnée « comme brouillon » le 29 juillet 2026. La version complète est
+consignée dans <code>DECISIONS.md</code>. Elle dit qu'avec ML-DSA on ne signe pas directement les métadonnées, mais une
 <b>chaîne de pré-signature</b> de 68 octets :</p>
 <pre>pré-signature = "tuf" (0x74 0x75 0x66)  ||  0x01 (version)  ||  SHA-512(métadonnées)
 <span class="c"># 3 + 1 + 64 = 68 octets</span></pre>
@@ -548,6 +551,28 @@ n'apparaît que face à l'attaquant quantique : <b>seul Ed25519 se fait tromper<
 <tr><td><code>test_bench.py</code></td><td>39</td><td>les 36 cellules de mesure sont valides et comptent bien les signatures</td></tr>
 <tr><td><code>test_demo.py</code></td><td>3</td><td>la démonstration s'exécute sans erreur</td></tr>
 </table>
+
+<h3>7.2 Répartition des tests par scénario et par schéma (demandée par l'encadrante)</h3>
+<p>Chaque scénario d'attaque et de rotation est testé pour <b>chaque schéma</b> et <b>chaque encodage</b> : une case du tableau
+= 2 tests (JSON et CBOR). Comptage obtenu avec <code>python -m pytest --collect-only -q tests</code>.</p>
+<table>
+<tr><th>Groupe</th><th>Scénarios</th><th><span class="pill p-ed">Ed25519</span></th><th><span class="pill p-ml">ML-DSA-44</span></th><th><span class="pill p-hy">Hybride</span></th><th>Total</th></tr>
+<tr><td>Mises à jour légitimes</td><td>valid_full, valid_partial</td><td>4</td><td>4</td><td>4</td><td>12</td></tr>
+<tr><td>Intégrité</td><td>tampered_metadata, tampered_image</td><td>4</td><td>4</td><td>4</td><td>12</td></tr>
+<tr><td>Rollback et gel</td><td>rollback_metadata, rollback_release, freeze_expired</td><td>6</td><td>6</td><td>6</td><td>18</td></tr>
+<tr><td>Seuil (t = 2)</td><td>threshold_not_met, same_key_twice</td><td>4</td><td>4</td><td>4</td><td>12</td></tr>
+<tr><td>Deux dépôts</td><td>director_image_mismatch</td><td>2</td><td>2</td><td>2</td><td>6</td></tr>
+<tr><td>Attaquant quantique</td><td>classical_forgery_full, classical_forgery_partial</td><td>4</td><td>4</td><td>4</td><td>12</td></tr>
+<tr style="background:#e2e8f0"><td><b>Matrice d'attaques</b></td><td><b>12 scénarios</b></td><td><b>24</b></td><td><b>24</b></td><td><b>24</b></td><td><b>72</b></td></tr>
+<tr><td>Rotation légitime</td><td>rotation_valid, rotation_to_hybrid</td><td>4</td><td>4</td><td>4</td><td>12</td></tr>
+<tr><td>Rotation attaquée</td><td>old_key_after_rotation, post_migration_forgery, rotation_hijack_classical</td><td>6</td><td>6</td><td>6</td><td>18</td></tr>
+<tr style="background:#e2e8f0"><td><b>Matrice de rotation</b></td><td><b>5 scénarios</b></td><td><b>10</b></td><td><b>10</b></td><td><b>10</b></td><td><b>30</b></td></tr>
+</table>
+<p>Tests ciblés en plus : 7 dans <code>test_attacks.py</code> (fichier tronqué, mauvais ECU, mauvais matériel, signature d'une
+clé non autorisée ignorée) et 18 dans <code>test_rotation.py</code> (chaîne de deux rotations, saut de version, retour à une
+ancienne Root, les deux groupes de signatures exigés, ECU partiel qui ne suit pas la rotation, seuil 2 avec 4 signatures,
+migration Ed25519 vers hybride). Les 118 autres tests couvrent les briques : schémas, TAP 21, sérialisation, clés et
+fichiers, banc de mesure, démonstration.</p>
 </div>
 
 <!-- ============================== 8. MÉTHODE ============================== -->
@@ -753,41 +778,56 @@ lance avec <code>--no-timing</code>. Prévois une <b>vidéo de secours</b> (<cod
 <tr><td>1. Contexte</td><td>Mises à jour OTA, menace quantique (Shor, Grover), durée de vie d'un véhicule</td><td>Chap. 1 et 2</td></tr>
 <tr><td>2. Uptane et TUF</td><td>Deux dépôts, quatre rôles, vérification complète et partielle</td><td>Chap. 3, schémas 3 et 3.2</td></tr>
 <tr><td>3. Schémas retenus</td><td>Ed25519, ML-DSA-44, hybride AND, tailles</td><td>Chap. 2.4, 2.5 ; <code>schemes.py</code></td></tr>
-<tr><td>4. Conformité au TAP 21</td><td>Version du brouillon, ce qui est conforme, tableau des écarts</td><td>Chap. 3.3 et 12.2</td></tr>
+<tr><td>4. Conformité au TAP 21</td><td>Version du brouillon, ce qui est conforme, tableau des écarts classés (contrainte, choix, perspective)</td><td>Chap. 3.3 et 12.2</td></tr>
 <tr><td>5. Conception</td><td>Générateur, format, sérialisation canonique, vérificateur, rotation</td><td>Chap. 4 à 6 ; <code>DECISIONS.md</code>, <code>docs/FORMAT.md</code></td></tr>
-<tr><td>6. Validation fonctionnelle</td><td>Seuils, rotation, matrice des 17 scénarios, 245 tests</td><td>Chap. 7</td></tr>
+<tr><td>6. Validation fonctionnelle</td><td>Seuils, rotation, matrice des 17 scénarios, répartition des tests par scénario et par schéma</td><td>Chap. 7 et tableau 7.2</td></tr>
 <tr><td>7. Méthodologie de mesure</td><td>36 cellules, protocole, campagne rejetée puis corrigée, stabilité</td><td>Chap. 8</td></tr>
 <tr><td>8. Résultats</td><td>Tableaux des octets et des temps, figures 1 à 4</td><td>Chap. 9 ; <code>results/</code></td></tr>
 <tr><td>9. Discussion</td><td>Ce qui est exact par construction (octets) contre ce qui dépend de la machine (temps)</td><td>Chap. 9.3, 9.4 et l'encadré rouge</td></tr>
 <tr><td>10. Limites et perspectives</td><td>Portable contre calculateur, format minimal, attaquant simulé, ML-DSA-65/87, LMS, valeur microcontrôleur (pqm4), transport CAN</td><td>Chap. 12.3</td></tr>
 </table>
 
-<h3>12.2 Écarts connus avec le TAP 21 (à mettre dans la section 4)</h3>
+<h3>12.2 Écarts avec le TAP 21, et leur nature (à mettre dans la section 4)</h3>
+<p>L'encadrante demande de dire, pour chaque écart, s'il vient d'une <b>contrainte d'implémentation</b>, d'un <b>choix
+technique assumé</b> ou d'une <b>perspective d'évolution</b>. Version de référence : <code>tap21.md</code> (Draft,
+Last-Modified 2026-04-30), PR 195, dernier commit <code>070e030a00c5554fa3bdf5b5d6792dddb792af17</code> (28 mai 2026),
+consultée le 30 novembre et le 15 décembre 2026. Détail complet dans <code>DECISIONS.md</code>.</p>
 <table>
-<tr><th>Point</th><th>TAP 21 (brouillon)</th><th>Notre projet</th><th>Statut</th></tr>
-<tr><td>Pré-hachage</td><td>"tuf" || 0x01 || SHA-512, ML-DSA pur, contexte vide</td><td>identique</td><td><span class="pill p-done">conforme</span></td></tr>
-<tr><td>Jeux de paramètres</td><td>ML-DSA-44, 65 et 87</td><td>ML-DSA-44 seulement</td><td><span class="pill p-todo">écart</span></td></tr>
-<tr><td>Format des clés</td><td>PEM</td><td>hexadécimal (JSON) / octets bruts (CBOR)</td><td><span class="pill p-todo">écart</span></td></tr>
-<tr><td>Encodage</td><td>JSON canonique</td><td>JSON canonique + extension CBOR</td><td><span class="pill p-part">extension</span></td></tr>
-<tr><td>Hybride</td><td>non prévu</td><td>clé composite propre au projet (<code>hybrid-ed25519-ml-dsa</code>)</td><td><span class="pill p-part">extension</span></td></tr>
+<tr><th style="width:15%">Point</th><th style="width:21%">TAP 21 (brouillon)</th><th style="width:21%">Notre projet</th><th style="width:14%">Nature</th><th>Justification</th></tr>
+<tr><td>Pré-hachage</td><td>"tuf" || 0x01 || SHA-512, ML-DSA pur, contexte vide</td><td>identique</td><td><span class="pill p-done">conforme</span></td><td><code>tap21_presign()</code>, testé par <code>test_tap21.py</code></td></tr>
+<tr><td>Nom du schéma, signature</td><td><code>ml-dsa-44/1</code>, signature en hexadécimal</td><td>identique</td><td><span class="pill p-done">conforme</span></td><td><code>keys.py</code></td></tr>
+<tr><td>Encodage</td><td>JSON canonique</td><td>JSON canonique + variante CBOR</td><td><span class="pill p-part">choix assumé</span></td><td>Le sujet demande de mesurer un format binaire compact ; le JSON reste conforme.</td></tr>
+<tr><td>Format des clés</td><td>PEM (DER SubjectPublicKeyInfo, RFC 9881)</td><td>octets bruts (hex en JSON)</td><td><span class="pill p-part">choix assumé</span></td><td>Même représentation pour les 3 schémas, donc tailles comparables. Mesurer le surcoût du PEM est une perspective.</td></tr>
+<tr><td>Jeux de paramètres</td><td>ML-DSA-44, 65 et 87 obligatoires</td><td>ML-DSA-44 seulement</td><td><span class="pill p-todo">contrainte</span></td><td>Temps du projet : le plus petit jeu suffit pour la question posée. 65 et 87 : perspective (déjà fournis par <code>cryptography</code>).</td></tr>
+<tr><td>Hybride</td><td>non prévu</td><td>clé composite <code>hybrid-ed25519-ml-dsa</code></td><td><span class="pill p-part">choix assumé</span></td><td>Extension non normalisée, pour étudier la migration ; à aligner sur une future norme hybride (perspective).</td></tr>
 </table>
 
-<h3>12.3 Les limites, à écrire honnêtement</h3>
-<ul>
-<li><b>Machine</b> : temps mesurés sur un portable Windows, pas sur un calculateur de véhicule. Ils servent à comparer les schémas entre eux. Les octets, eux, sont exacts par construction.</li>
-<li><b>Format minimal</b> : un firmware par dépôt, pas de délégation. Avec plusieurs images, la structure grandirait mais pas les signatures : le surcoût relatif en octets serait plus faible.</li>
-<li><b>Attaquant simulé</b> : on suppose qu'il connaît les clés privées Ed25519 et ne sait pas forger ML-DSA.</li>
-<li><b>Norme en mouvement</b> : TAP 21 est un brouillon ; noter la date de consultation et le hash du dernier commit de la PR 195.</li>
-</ul>
-
-<h3>12.4 Les remarques de l'encadrante connues à ce jour</h3>
+<h3>12.3 Les limites de l'environnement de mesure, leurs conséquences et les perspectives</h3>
+<p>L'encadrante demande d'<b>expliciter les conséquences sur l'interprétation</b> et les <b>perspectives de mesure sur cible
+réelle</b>. Pour chaque limite :</p>
 <table>
-<tr><th>Remarque</th><th>Ce qui y répond</th><th>Statut</th></tr>
-<tr><td>Conformité au TAP 21 : documenter précisément la version suivie</td><td>Chap. 3.3 et 12.2 ; reste à noter le hash du commit de la PR 195 et à mettre à jour <code>DECISIONS.md</code></td><td><span class="pill p-part">en partie</span></td></tr>
-<tr><td>Validation fonctionnelle du client (seuils, rotation, attaques)</td><td>245 tests, 17 scénarios, chap. 7</td><td><span class="pill p-done">fait</span></td></tr>
-<tr><td>Distinguer résultats expérimentaux et conclusions générales</td><td>Chap. 9 (encadré rouge) et 12.3 ; à rédiger dans le rapport</td><td><span class="pill p-part">à rédiger</span></td></tr>
+<tr><th style="width:17%">Limite</th><th style="width:43%">Conséquence sur l'interprétation</th><th>Perspective</th></tr>
+<tr><td><b>Portable Windows</b>, pas un calculateur de véhicule</td><td>Les <b>octets</b> sont exacts par construction et valent pour toute cible. Les <b>temps</b> absolus (µs) ne valent que pour cette machine ; seuls les <b>rapports</b> entre schémas sont interprétables, et encore à titre indicatif : sur un microcontrôleur (Cortex-M4, sans instructions vectorielles), ML-DSA-44 est probablement relativement plus lent qu'Ed25519, donc x1,3 à x1,8 est une borne basse plausible, pas une prédiction.</td><td>Mesurer la vérification ML-DSA-44 et Ed25519 sur une carte STM32 (Cortex-M4) avec <b>pqm4</b>, ou sous QEMU ; y ajouter la RAM et la taille de code utilisées.</td></tr>
+<tr><td><b>Python</b> et bibliothèque <code>cryptography</code></td><td>La part « hors signatures » (13 à 43 %) dépend de Python (décodage, re-sérialisation) ; elle serait différente en C embarqué. La conclusion « l'arithmétique n x une vérification explique la partie cryptographique » reste valable.</td><td>Vérificateur en C sur cible (bonus) ; vérification croisée avec liboqs.</td></tr>
+<tr><td><b>Bruit de mesure</b> ≈ ±10 %</td><td>Aucune conclusion sur des écarts inférieurs à 10 %, notamment l'effet de l'encodage sur le temps.</td><td>Plus de séries, machine dédiée, fréquence processeur fixée.</td></tr>
+<tr><td><b>Format minimal</b> : un firmware par dépôt, pas de délégation</td><td>Les facteurs x7 à x15 en octets dépendent de la part de structure fixe. Avec plusieurs images, la structure grandit mais pas les signatures : le surcoût relatif serait plus faible.</td><td>Ajouter des cibles et une délégation de Targets.</td></tr>
+<tr><td><b>Pas de transport</b> réseau ni bus CAN</td><td>Le coût en octets n'est pas traduit en temps de téléchargement ou de transfert vers les ECU secondaires.</td><td>Simuler le transfert ISO-TP/CAN (lien avec le sujet P9).</td></tr>
+<tr><td><b>Attaquant simulé</b></td><td>On suppose qu'il forge Ed25519 et pas ML-DSA : les résultats de sécurité valent sous ce modèle.</td><td>—</td></tr>
+<tr><td><b>Norme en mouvement</b></td><td>TAP 21 est un brouillon : la conformité est datée (version ci-dessus).</td><td>Suivre les évolutions du TAP 21.</td></tr>
 </table>
-<p class="small">La liste complète des remarques de l'encadrante sera vérifiée point par point quand elle sera disponible.</p>
+
+<h3>12.4 Les remarques de l'encadrante et où elles sont traitées</h3>
+<table>
+<tr><th style="width:36%">Remarque</th><th>Ce qui y répond</th><th style="width:12%">Statut</th></tr>
+<tr><td>Conformité au TAP 21 en documentant précisément la version utilisée</td><td>Implémentation conforme (pré-hachage, noms) ; version (commit, dates) dans <code>DECISIONS.md</code> et chap. 3.3 et 12.2</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Validation fonctionnelle : seuils, rotation de la Root, scénarios d'attaque</td><td>245 tests, 17 scénarios ; elle le juge « solide »</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Rendre la liste des écarts explicite et dire s'il s'agit de contraintes, de choix ou de perspectives</td><td>Tableau 12.2 et <code>DECISIONS.md</code></td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Préciser la répartition des tests par scénario et par schéma</td><td>Tableau 7.2</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Distinguer ce qui est exact par construction (octets) et ce qui dépend de la machine (temps) ; résultats expérimentaux contre conclusions générales</td><td>Chap. 9 (encadré rouge) et 12.3</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Section sur les limites : conséquences sur l'interprétation et perspectives sur cible réelle</td><td>Tableau 12.3</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Envoyer le rapport au jury le <b>mercredi 16 décembre</b></td><td>Calendrier 13.2</td><td><span class="pill p-todo">à faire</span></td></tr>
+</table>
+<p class="small">« Fait » signifie que le contenu existe dans ce guide et dans le dépôt : il reste à le reprendre avec tes mots dans le rapport.</p>
 
 <div class="box tip"><b class="t">Conseil de rédaction</b>
 Écris avec tes mots : le jury posera des questions. Pour chaque chiffre du rapport, cite le fichier d'où il vient
@@ -806,22 +846,22 @@ lance avec <code>--no-timing</code>. Prévois une <b>vidéo de secours</b> (<cod
 <tr><td>Rotation de la Root, attaques</td><td>T12, T13</td><td><span class="pill p-done">fait</span></td></tr>
 <tr><td>Banc de mesure, analyse, figures</td><td>T14, T16, T17</td><td><span class="pill p-done">fait</span></td></tr>
 <tr><td>Démonstration</td><td>T18</td><td><span class="pill p-done">fait</span></td></tr>
-<tr><td>README et dépôt GitHub</td><td>T21</td><td><span class="pill p-done">fait</span></td></tr>
-<tr><td>Gel du format : mettre <code>docs/FORMAT.md</code> à jour (il décrit encore le brouillon v0) et écrire « gelé le … »</td><td>T7</td><td><span class="pill p-todo">à faire</span></td></tr>
-<tr><td>Documenter la version du TAP 21 dans <code>DECISIONS.md</code> (hash du commit, date, cases à cocher)</td><td>remarque encadrante</td><td><span class="pill p-todo">à faire</span></td></tr>
-<tr><td>Rapport, diapositives, 3 répétitions, vidéo de secours</td><td>T19, T20</td><td><span class="pill p-todo">à faire</span></td></tr>
+<tr><td>README de reproduction (le dépôt GitHub est poussé par le propriétaire)</td><td>T21</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Gel du format : <code>docs/FORMAT.md</code> à jour et marqué « gelé »</td><td>T7</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Version du TAP 21 et écarts classés dans <code>DECISIONS.md</code></td><td>remarque encadrante</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Rapport (envoi au jury le 16 décembre), diapositives, 3 répétitions, vidéo de secours</td><td>T19, T20</td><td><span class="pill p-todo">à faire</span></td></tr>
 <tr><td>(Souhaitable) ML-DSA-65 et 87 pour réduire l'écart au TAP 21</td><td>bonus</td><td><span class="pill p-part">optionnel</span></td></tr>
 </table>
 
 <h3>13.2 Calendrier jusqu'à la soutenance</h3>
 <svg viewBox="0 0 700 110" width="100%" class="avoid">
   <g font-size="11" text-anchor="middle">
-  <rect x="5" y="25" width="165" height="45" rx="6" fill="#2563eb"/><text x="87" y="44" fill="#fff" font-weight="700">15 – 17 déc.</text><text x="87" y="60" fill="#fff" font-size="10">rédaction du rapport</text>
-  <rect x="175" y="25" width="120" height="45" rx="6" fill="#0f766e"/><text x="235" y="44" fill="#fff" font-weight="700">18 déc.</text><text x="235" y="60" fill="#fff" font-size="10">relecture, envoi</text>
-  <rect x="300" y="25" width="200" height="45" rx="6" fill="#d9661f"/><text x="400" y="44" fill="#fff" font-weight="700">19 – 21 déc.</text><text x="400" y="60" fill="#fff" font-size="10">diapositives, 3 répétitions, vidéo</text>
-  <rect x="505" y="25" width="190" height="45" rx="6" fill="#b91c1c"/><text x="600" y="44" fill="#fff" font-weight="700">mardi 22 déc., 13h30</text><text x="600" y="60" fill="#fff" font-size="10">soutenance</text>
+  <rect x="5" y="25" width="165" height="45" rx="6" fill="#2563eb"/><text x="87" y="44" fill="#fff" font-weight="700">mardi 15 déc.</text><text x="87" y="60" fill="#fff" font-size="10">rédaction du rapport</text>
+  <rect x="175" y="25" width="150" height="45" rx="6" fill="#b91c1c"/><text x="250" y="44" fill="#fff" font-weight="700">mercredi 16 déc.</text><text x="250" y="60" fill="#fff" font-size="10">relecture, ENVOI AU JURY</text>
+  <rect x="330" y="25" width="170" height="45" rx="6" fill="#d9661f"/><text x="415" y="44" fill="#fff" font-weight="700">17 – 21 déc.</text><text x="415" y="60" fill="#fff" font-size="10">diapositives, 3 répétitions, vidéo</text>
+  <rect x="505" y="25" width="190" height="45" rx="6" fill="#16324f"/><text x="600" y="44" fill="#fff" font-weight="700">mardi 22 déc., 13h30</text><text x="600" y="60" fill="#fff" font-size="10">soutenance</text>
   </g>
-  <text x="350" y="95" text-anchor="middle" font-size="10" fill="#475569">Date limite d'envoi du rapport au jury : à confirmer avec l'encadrante.</text>
+  <text x="350" y="95" text-anchor="middle" font-size="10" fill="#475569">Date d'envoi du rapport au jury fixée par l'encadrante : mercredi 16 décembre 2026.</text>
 </svg>
 
 <h3>13.3 Questions probables du jury</h3>

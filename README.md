@@ -113,7 +113,8 @@ La vérification **partielle** (petits calculateurs) ne contrôle que le fichier
   entre eux, pas à prédire un temps embarqué. Les octets, eux, sont exacts par construction.
 - Format de métadonnées **minimal** : un firmware par dépôt, pas de délégation, pas de serveur réseau.
 - L'attaquant quantique est **simulé** : il connaît les clés privées Ed25519 et ne sait pas forger ML-DSA.
-- Le TAP 21 est un **brouillon** (PR 195 de `theupdateframework/taps`). Écarts connus : extension CBOR, clés en
+- Le TAP 21 est un **brouillon** (PR 195 de `theupdateframework/taps`, dernier commit `070e030a`, version détaillée dans
+  `DECISIONS.md` avec la nature de chaque écart). Écarts connus : extension CBOR, clés en
   hexadécimal au lieu de PEM, clé hybride non normalisée, seul ML-DSA-44 est implémenté (le brouillon demande
   aussi 65 et 87).
 
