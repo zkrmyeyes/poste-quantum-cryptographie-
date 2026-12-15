@@ -2,5 +2,6 @@
 cryptography>=47
 cbor2>=5.6
 pytest>=8
+matplotlib>=3.9   # graphiques (scripts/plots.py)
 # Optionnel (verification croisee et extensions SLH-DSA / LMS):
 # liboqs-python>=0.16.0.2   (NE JAMAIS utiliser une version anterieure: faille ML-DSA corrigee en 0.16.0.2)

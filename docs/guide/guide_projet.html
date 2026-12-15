@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Guide du projet pqc-uptane-lab</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+:root{
+  --navy:#16324f; --blue:#2563eb; --teal:#0f766e; --orange:#d9661f; --red:#b91c1c; --green:#15803d;
+  --amber:#b45309; --gray:#475569; --light:#f1f5f9; --line:#cbd5e1; --ed:#64748b; --ml:#d9661f; --hy:#0f766e;
+}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",Calibri,Arial,sans-serif;font-size:10.5pt;line-height:1.5;color:#1e293b;margin:0}
+h1,h2,h3{color:var(--navy);line-height:1.25}
+h2{font-size:18pt;margin:0 0 10px;padding:8px 12px;background:linear-gradient(90deg,var(--navy),#2b5a8a);color:#fff;border-radius:6px}
+h2 .num{display:inline-block;background:#fff;color:var(--navy);border-radius:50%;width:28px;height:28px;text-align:center;line-height:28px;font-size:13pt;margin-right:8px}
+h3{font-size:12.5pt;margin:16px 0 6px;border-bottom:2px solid var(--orange);padding-bottom:2px}
+p{margin:5px 0 8px}
+.chapter{margin-top:20px}
+.force{page-break-before:always;margin-top:0}
+h2,h3{page-break-after:avoid;break-after:avoid}
+svg{page-break-inside:avoid;break-inside:avoid}
+.avoid{page-break-inside:avoid;break-inside:avoid}
+table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:9.5pt;page-break-inside:avoid}
+th{background:var(--navy);color:#fff;text-align:left;padding:5px 7px;font-weight:600}
+td{padding:4px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:9pt;background:#eef2f7;padding:1px 4px;border-radius:3px;color:#0b3a66}
+pre{font-family:Consolas,"Cascadia Mono",monospace;font-size:8.6pt;background:#0f1e2e;color:#e2e8f0;padding:9px 11px;border-radius:6px;white-space:pre-wrap;margin:6px 0 10px;page-break-inside:avoid}
+pre .c{color:#94a3b8} pre .ok{color:#86efac} pre .ko{color:#fca5a5}
+.box{border-radius:7px;padding:9px 12px;margin:8px 0 12px;page-break-inside:avoid}
+.box b.t{display:block;margin-bottom:3px}
+.info{background:#eff6ff;border-left:5px solid var(--blue)}
+.tip{background:#ecfdf5;border-left:5px solid var(--green)}
+.warn{background:#fff7ed;border-left:5px solid var(--orange)}
+.danger{background:#fef2f2;border-left:5px solid var(--red)}
+.key{background:#f5f3ff;border-left:5px solid #6d28d9}
+.ok{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}
+.pill{display:inline-block;padding:0 7px;border-radius:10px;font-size:8.5pt;font-weight:700;color:#fff}
+.p-ed{background:var(--ed)}.p-ml{background:var(--ml)}.p-hy{background:var(--hy)}
+.p-done{background:var(--green)}.p-todo{background:var(--orange)}.p-part{background:var(--amber)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;page-break-inside:avoid}
+.kpi .v{font-size:20pt;font-weight:800;color:var(--orange);line-height:1.1}
+.kpi .l{font-size:9pt;color:var(--gray)}
+figure{margin:8px 0 12px;text-align:center;page-break-inside:avoid}
+figure img{max-width:100%;border:1px solid var(--line);border-radius:4px}
+figcaption{font-size:9pt;color:var(--gray);margin-top:3px;font-style:italic}
+svg text{font-family:"Segoe UI",Arial,sans-serif}
+.step{display:flex;gap:10px;margin:7px 0;page-break-inside:avoid}
+.step .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;text-align:center;line-height:30px}
+.step .b{flex:1}
+/* couverture */
+.cover{height:262mm;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,#0f2540 0%,#16324f 55%,#0f766e 100%);color:#fff;padding:22mm 16mm;border-radius:10px}
+.cover h1{color:#fff;font-size:30pt;margin:0 0 8px}
+.cover .sub{font-size:14pt;color:#cbd5e1}
+.cover .tag{display:inline-block;border:1px solid #94a3b8;border-radius:14px;padding:2px 10px;margin:3px 4px 3px 0;font-size:10pt;color:#e2e8f0}
+.cover .who{font-size:10.5pt;color:#cbd5e1}
+.toc{columns:2;column-gap:24px;font-size:10.5pt}
+.toc div{padding:3px 0;border-bottom:1px dotted var(--line);break-inside:avoid}
+.toc span{display:inline-block;width:24px;font-weight:800;color:var(--orange)}
+.small{font-size:9pt;color:var(--gray)}
+</style>
+</head>
+<body>
+
+<!-- ============================== COUVERTURE ============================== -->
+<div class="cover">
+  <div>
+    <div style="font-size:11pt;letter-spacing:2px;color:#99f6e4">PROJET DE FIN DE SEMESTRE · P1 · ENSA</div>
+    <h1>Signatures post-quantiques pour les mises à jour OTA automobiles</h1>
+    <div class="sub">Laboratoire de métadonnées Uptane/TUF signées en Ed25519, ML-DSA-44 et hybride</div>
+    <div style="margin-top:18px">
+      <span class="tag">Uptane / TUF</span><span class="tag">ML-DSA-44 (FIPS 204)</span><span class="tag">Ed25519</span>
+      <span class="tag">Hybride AND</span><span class="tag">TAP 21</span><span class="tag">JSON / CBOR</span><span class="tag">Python</span>
+    </div>
+  </div>
+  <svg viewBox="0 0 640 210" width="100%">
+    <defs><marker id="ac" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#99f6e4"/></marker></defs>
+    <rect x="10" y="60" width="150" height="90" rx="10" fill="#ffffff22" stroke="#99f6e4"/>
+    <text x="85" y="95" fill="#fff" font-size="15" text-anchor="middle" font-weight="700">Constructeur</text>
+    <text x="85" y="117" fill="#cbd5e1" font-size="11" text-anchor="middle">signe 8 fichiers</text>
+    <text x="85" y="133" fill="#cbd5e1" font-size="11" text-anchor="middle">de métadonnées</text>
+    <line x1="165" y1="105" x2="250" y2="105" stroke="#99f6e4" stroke-width="2.5" marker-end="url(#ac)"/>
+    <rect x="255" y="40" width="140" height="130" rx="10" fill="#ffffff22" stroke="#99f6e4"/>
+    <text x="325" y="70" fill="#fff" font-size="13" text-anchor="middle" font-weight="700">Mise à jour</text>
+    <rect x="272" y="82" width="106" height="22" rx="4" fill="#64748b"/><text x="325" y="98" fill="#fff" font-size="11" text-anchor="middle">Ed25519 · 64 o</text>
+    <rect x="272" y="108" width="106" height="22" rx="4" fill="#d9661f"/><text x="325" y="124" fill="#fff" font-size="11" text-anchor="middle">ML-DSA · 2 420 o</text>
+    <rect x="272" y="134" width="106" height="22" rx="4" fill="#0f766e"/><text x="325" y="150" fill="#fff" font-size="11" text-anchor="middle">Hybride · 2 484 o</text>
+    <line x1="400" y1="105" x2="485" y2="105" stroke="#99f6e4" stroke-width="2.5" marker-end="url(#ac)"/>
+    <rect x="490" y="60" width="140" height="90" rx="10" fill="#ffffff22" stroke="#99f6e4"/>
+    <text x="560" y="95" fill="#fff" font-size="15" text-anchor="middle" font-weight="700">Véhicule</text>
+    <text x="560" y="117" fill="#cbd5e1" font-size="11" text-anchor="middle">vérifie la chaîne</text>
+    <text x="560" y="133" fill="#cbd5e1" font-size="11" text-anchor="middle">accepte ou refuse</text>
+  </svg>
+  <div>
+    <div style="font-size:12pt;margin-bottom:6px"><b>Guide complet pour le coéquipier qui rédige le rapport</b></div>
+    <div class="who">Tout ce qui a été fait, comment le relancer de zéro, comment le comprendre et l'expliquer.<br>
+    Version du 15 décembre 2026 · Soutenance : mardi 22 décembre 2026, 13h30</div>
+  </div>
+</div>
+
+<!-- ============================== SOMMAIRE ============================== -->
+<div class="chapter force">
+<h2>Sommaire et mode d'emploi</h2>
+<div class="toc">
+  <div><span>1</span>Le projet en une page</div>
+  <div><span>2</span>Les notions de base (à partir de zéro)</div>
+  <div><span>3</span>Uptane et TUF : la chaîne OTA</div>
+  <div><span>4</span>Ce que nous avons construit</div>
+  <div><span>5</span>Comment le véhicule vérifie</div>
+  <div><span>6</span>La rotation de la Root</div>
+  <div><span>7</span>Les attaques testées</div>
+  <div><span>8</span>La méthode de mesure</div>
+  <div><span>9</span>Les résultats</div>
+  <div><span>10</span>Installer et tout relancer de zéro</div>
+  <div><span>11</span>La démonstration</div>
+  <div><span>12</span>Écrire le rapport</div>
+  <div><span>13</span>Ce qui reste à faire</div>
+  <div><span>14</span>Glossaire</div>
+</div>
+
+<div class="box info"><b class="t">Comment lire ce guide</b>
+Lis les chapitres 1 à 3 pour comprendre le sujet (30 minutes). Fais ensuite le chapitre 10 sur ton ordinateur pour voir
+le projet tourner (20 minutes). Les chapitres 4 à 9 expliquent le code et les chiffres : ce sont les chapitres à
+transformer en rapport. Le chapitre 12 donne le plan du rapport et dit, pour chaque section, quels fichiers et quelles
+figures utiliser.</div>
+
+<div class="box tip"><b class="t">Les codes couleur du guide</b>
+<span class="pill p-ed">Ed25519</span> signature classique (la référence) ·
+<span class="pill p-ml">ML-DSA-44</span> signature post-quantique ·
+<span class="pill p-hy">Hybride</span> les deux ensemble.<br>
+Encadrés : <b style="color:var(--blue)">bleu</b> = explication, <b style="color:var(--green)">vert</b> = conseil,
+<b style="color:var(--orange)">orange</b> = attention, <b style="color:var(--red)">rouge</b> = à ne pas écrire dans le rapport,
+<b style="color:#6d28d9">violet</b> = phrase clé à retenir.</div>
+
+<h3>D'où viennent les informations de ce guide</h3>
+<p>Tout ce qui est chiffré vient des fichiers du dépôt : <code>results/summary_bench.csv</code> (temps et octets mesurés),
+la sortie de <code>scripts/generate_repos.py</code> (tailles des fichiers) et de <code>scripts/attack_matrix.py</code>
+(attaques), relancés le 15 décembre 2026 : <b>245 tests passent</b>, la matrice d'attaques donne les résultats attendus.</p>
+</div>
+
+<!-- ============================== 1. EN UNE PAGE ============================== -->
+<div class="chapter force">
+<h2><span class="num">1</span>Le projet en une page</h2>
+
+<h3>Le problème</h3>
+<p>Une voiture moderne reçoit des mises à jour logicielles à distance (OTA, <i>Over-The-Air</i>). Pour qu'elle n'installe
+que du logiciel légitime, chaque mise à jour est accompagnée de <b>fichiers de métadonnées signés</b>. Le standard
+automobile pour cela s'appelle <b>Uptane</b> : une mise à jour complète fait intervenir <b>8 fichiers signés</b>
+(2 dépôts x 4 rôles).</p>
+<p>Ces signatures utilisent aujourd'hui des algorithmes classiques (Ed25519, ECDSA, RSA) qu'un <b>ordinateur quantique</b>
+saura casser. Une voiture reste en service 15 à 20 ans : il faut donc préparer dès maintenant le passage à des
+signatures <b>post-quantiques</b>, comme ML-DSA (norme NIST FIPS 204). Mais ces signatures sont environ
+<b>38 fois plus grosses</b>. Personne n'avait mesuré publiquement ce que cela donne sur une vraie chaîne Uptane.</p>
+
+<h3>La question</h3>
+<div class="box key"><b>Combien coûte réellement le passage aux signatures post-quantiques sur une chaîne de confiance Uptane
+complète, en octets transmis et en temps de vérification, et que gagne-t-on en sécurité ?</b></div>
+
+<h3>Ce que nous avons fait</h3>
+<div class="grid2">
+<div>
+<p>1. Un <b>générateur</b> de vrais dépôts Director et Image (8 fichiers), en JSON et en CBOR.<br>
+2. Trois schémas de signature : Ed25519, ML-DSA-44 (avec le pré-hachage du TAP 21) et l'hybride.<br>
+3. Un <b>client « véhicule »</b> qui vérifie la chaîne (complète ou partielle) et la rotation des clés.</p>
+</div>
+<div>
+<p>4. <b>17 scénarios d'attaque</b> (12 sur la mise à jour, 5 sur la rotation).<br>
+5. Un <b>banc de mesure</b> : 36 configurations x 1 000 vérifications x 3 séries.<br>
+6. 4 graphiques, une <b>démonstration guidée</b> en 8 scènes et <b>245 tests</b> automatisés.</p>
+</div>
+</div>
+
+<h3>Les réponses, en chiffres</h3>
+<div class="grid3">
+  <div class="kpi"><div class="v">x7 à x15</div><div class="l">octets de métadonnées en plus avec ML-DSA-44 (selon encodage, seuil et mode)</div></div>
+  <div class="kpi"><div class="v" style="color:var(--teal)">x1,3 à x1,8</div><div class="l">temps de vérification en plus avec ML-DSA-44 (portable)</div></div>
+  <div class="kpi"><div class="v" style="color:var(--navy)">+2 à 3 %</div><div class="l">octets de l'hybride par rapport à ML-DSA-44 seul</div></div>
+</div>
+<div class="box key"><b class="t">La phrase à retenir</b>
+Le surcoût du post-quantique est surtout un surcoût en <b>octets</b> (bande passante, stockage), très peu en <b>temps de
+calcul</b>. Et face à un attaquant quantique, seule la chaîne Ed25519 accepte une fausse mise à jour : ML-DSA-44 et
+l'hybride la refusent. La clé Root doit migrer en premier, <b>avant</b> l'arrivée de l'attaquant.</div>
+</div>
+
+<!-- ============================== 2. NOTIONS ============================== -->
+<div class="chapter">
+<h2><span class="num">2</span>Les notions de base</h2>
+
+<h3>2.1 La signature numérique</h3>
+<p>Une signature numérique, c'est le <b>cachet de cire</b> d'une lettre. Le constructeur possède une <b>clé privée</b>
+(secrète) qui lui permet de fabriquer le cachet. La voiture possède la <b>clé publique</b> correspondante, qui lui
+permet de vérifier le cachet mais pas d'en fabriquer un. Si un seul octet du message change, la signature devient
+invalide.</p>
+<svg viewBox="0 0 680 120" width="100%" class="avoid">
+  <defs><marker id="a1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#16324f"/></marker></defs>
+  <rect x="5" y="30" width="120" height="50" rx="8" fill="#eff6ff" stroke="#2563eb"/><text x="65" y="52" text-anchor="middle" font-size="12" font-weight="700">Message</text><text x="65" y="69" text-anchor="middle" font-size="10">(métadonnées)</text>
+  <line x1="125" y1="55" x2="185" y2="55" stroke="#16324f" stroke-width="2" marker-end="url(#a1)"/>
+  <rect x="190" y="25" width="130" height="60" rx="8" fill="#fff7ed" stroke="#d9661f"/><text x="255" y="50" text-anchor="middle" font-size="12" font-weight="700">Signer</text><text x="255" y="68" text-anchor="middle" font-size="10">avec la clé PRIVÉE</text>
+  <line x1="320" y1="55" x2="380" y2="55" stroke="#16324f" stroke-width="2" marker-end="url(#a1)"/>
+  <rect x="385" y="30" width="120" height="50" rx="8" fill="#f1f5f9" stroke="#475569"/><text x="445" y="52" text-anchor="middle" font-size="12" font-weight="700">Message</text><text x="445" y="69" text-anchor="middle" font-size="10">+ signature</text>
+  <line x1="505" y1="55" x2="545" y2="55" stroke="#16324f" stroke-width="2" marker-end="url(#a1)"/>
+  <rect x="550" y="25" width="125" height="60" rx="8" fill="#ecfdf5" stroke="#15803d"/><text x="612" y="50" text-anchor="middle" font-size="12" font-weight="700">Vérifier</text><text x="612" y="68" text-anchor="middle" font-size="10">avec la clé PUBLIQUE</text>
+  <text x="255" y="110" text-anchor="middle" font-size="10" fill="#475569">chez le constructeur</text>
+  <text x="612" y="110" text-anchor="middle" font-size="10" fill="#475569">dans la voiture</text>
+</svg>
+
+<h3>2.2 Le hachage (empreinte)</h3>
+<p>Une fonction de hachage (SHA-256, SHA-512) transforme n'importe quel fichier en une <b>empreinte</b> de taille fixe
+(32 ou 64 octets). Deux fichiers différents ont des empreintes différentes. Les métadonnées donnent l'empreinte du
+firmware : la voiture recalcule l'empreinte du firmware reçu et compare.</p>
+
+<h3>2.3 Pourquoi l'ordinateur quantique est une menace</h3>
+<table>
+<tr><th>Famille</th><th>Exemples</th><th>Algorithme quantique</th><th>Conséquence</th></tr>
+<tr><td>Asymétrique classique</td><td>RSA, ECDSA, <b>Ed25519</b></td><td>Shor</td><td class="ko">Cassé : on peut forger des signatures</td></tr>
+<tr><td>Symétrique et hachage</td><td>AES, SHA-256, SHA-512</td><td>Grover</td><td class="ok">Affaibli seulement : on double la taille</td></tr>
+<tr><td>Post-quantique</td><td><b>ML-DSA</b>, SLH-DSA, LMS</td><td>aucun connu</td><td class="ok">Conçu pour résister</td></tr>
+</table>
+<div class="box info"><b class="t">« Récolter maintenant, déchiffrer plus tard » ne s'applique pas ici, mais la durée de vie, si</b>
+Pour une signature, le danger n'est pas qu'on lise un secret plus tard : c'est qu'un attaquant, le jour où il aura un
+ordinateur quantique, fabrique une <b>fausse mise à jour</b> que des voitures encore en circulation accepteront.
+Comme une voiture vit 15 à 20 ans, il faut migrer longtemps avant.</div>
+
+<h3>2.4 Les trois schémas comparés</h3>
+<table>
+<tr><th>Schéma</th><th>Clé publique</th><th>Signature</th><th>Vérification seule (portable)</th><th>Sécurité quantique</th></tr>
+<tr><td><span class="pill p-ed">Ed25519</span></td><td>32 o</td><td>64 o</td><td>≈ 98 µs</td><td class="ko">Non</td></tr>
+<tr><td><span class="pill p-ml">ML-DSA-44</span></td><td>1 312 o</td><td>2 420 o (x38)</td><td>≈ 149 µs</td><td class="ok">Oui</td></tr>
+<tr><td><span class="pill p-hy">Hybride</span></td><td>1 344 o</td><td>2 484 o (x39)</td><td>≈ 249 µs</td><td class="ok">Oui, et sûr si l'un des deux est cassé</td></tr>
+</table>
+<p class="small">Temps : premières mesures de <code>scripts/step1_primitives.py</code> (message de 1 Ko), à citer avec la réserve « portable ».</p>
+
+<h3>2.5 L'hybride et la « composition AND »</h3>
+<p>La clé hybride est la concaténation des deux clés publiques (32 + 1 312 octets) et la signature hybride la
+concaténation des deux signatures (64 + 2 420 octets). Elle n'est valide que si <b>les deux parties</b> sont valides.
+Intérêt : ML-DSA est récent ; si on lui trouvait un jour une faiblesse, Ed25519 protégerait encore, et inversement
+contre l'ordinateur quantique.</p>
+</div>
+
+<!-- ============================== 3. UPTANE ============================== -->
+<div class="chapter">
+<h2><span class="num">3</span>Uptane et TUF : la chaîne OTA</h2>
+<p><b>TUF</b> (<i>The Update Framework</i>) est un cadre de sécurité pour les mises à jour logicielles. <b>Uptane</b> l'adapte à
+l'automobile. Son idée centrale : <b>ne faire confiance à aucun serveur seul</b>. Il y a deux dépôts qui doivent être
+d'accord.</p>
+
+<svg viewBox="0 0 700 300" width="100%" class="avoid">
+  <defs><marker id="a2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#16324f"/></marker></defs>
+  <rect x="5" y="10" width="260" height="280" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="135" y="32" text-anchor="middle" font-size="13" font-weight="700" fill="#16324f">CÔTÉ CONSTRUCTEUR</text>
+  <rect x="20" y="50" width="230" height="95" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="135" y="72" text-anchor="middle" font-size="13" font-weight="700">Image repository</text>
+  <text x="135" y="92" text-anchor="middle" font-size="10.5">« ce firmware existe,</text>
+  <text x="135" y="107" text-anchor="middle" font-size="10.5">voici sa taille et son empreinte »</text>
+  <text x="135" y="130" text-anchor="middle" font-size="10" fill="#475569">Root · Targets · Snapshot · Timestamp</text>
+  <rect x="20" y="165" width="230" height="110" rx="8" fill="#fff7ed" stroke="#d9661f"/>
+  <text x="135" y="187" text-anchor="middle" font-size="13" font-weight="700">Director repository</text>
+  <text x="135" y="207" text-anchor="middle" font-size="10.5">« la voiture SN-0001, calculateur</text>
+  <text x="135" y="222" text-anchor="middle" font-size="10.5">ECU-BRAKE-01, doit installer ce firmware »</text>
+  <text x="135" y="245" text-anchor="middle" font-size="10" fill="#475569">Root · Targets · Snapshot · Timestamp</text>
+  <text x="135" y="262" text-anchor="middle" font-size="9.5" fill="#475569">(généré à la demande, par véhicule)</text>
+  <line x1="255" y1="97" x2="355" y2="140" stroke="#16324f" stroke-width="2" marker-end="url(#a2)"/>
+  <line x1="255" y1="220" x2="355" y2="165" stroke="#16324f" stroke-width="2" marker-end="url(#a2)"/>
+  <text x="305" y="110" font-size="10" fill="#475569" text-anchor="middle">Internet</text>
+  <rect x="360" y="10" width="335" height="280" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="527" y="32" text-anchor="middle" font-size="13" font-weight="700" fill="#16324f">CÔTÉ VÉHICULE</text>
+  <rect x="375" y="55" width="305" height="110" rx="8" fill="#ecfdf5" stroke="#15803d"/>
+  <text x="527" y="78" text-anchor="middle" font-size="13" font-weight="700">ECU primaire (passerelle)</text>
+  <text x="527" y="98" text-anchor="middle" font-size="10.5">vérification COMPLÈTE : les 2 dépôts,</text>
+  <text x="527" y="113" text-anchor="middle" font-size="10.5">6 à 8 fichiers, 6 à 8 signatures,</text>
+  <text x="527" y="128" text-anchor="middle" font-size="10.5">puis Director et Image doivent concorder</text>
+  <text x="527" y="150" text-anchor="middle" font-size="10" fill="#475569">fonction verify_full()</text>
+  <line x1="527" y1="165" x2="527" y2="200" stroke="#16324f" stroke-width="2" marker-end="url(#a2)"/>
+  <text x="560" y="187" font-size="10" fill="#475569">bus CAN</text>
+  <rect x="375" y="205" width="305" height="75" rx="8" fill="#fefce8" stroke="#b45309"/>
+  <text x="527" y="227" text-anchor="middle" font-size="13" font-weight="700">ECU secondaire (petit calculateur)</text>
+  <text x="527" y="247" text-anchor="middle" font-size="10.5">vérification PARTIELLE : Targets du Director seul,</text>
+  <text x="527" y="262" text-anchor="middle" font-size="10.5">1 fichier, 1 signature · verify_partial()</text>
+</svg>
+
+<h3>3.1 Les 4 rôles de chaque dépôt</h3>
+<table>
+<tr><th>Rôle</th><th>Ce qu'il dit</th><th>Durée de validité (projet)</th><th>Protège contre</th></tr>
+<tr><td><b>Root</b></td><td>la liste des clés autorisées pour chaque rôle et les seuils</td><td>365 jours</td><td>clés inconnues, compromission (via rotation)</td></tr>
+<tr><td><b>Targets</b></td><td>la fiche du firmware : nom, taille, SHA-256, matériel, compteur de version</td><td>90 jours</td><td>firmware modifié, mauvais calculateur</td></tr>
+<tr><td><b>Snapshot</b></td><td>la version actuelle du fichier Targets</td><td>7 jours</td><td>mélange de fichiers d'époques différentes</td></tr>
+<tr><td><b>Timestamp</b></td><td>la version, la taille et l'empreinte du Snapshot</td><td>1 jour</td><td>gel (on sert une vieille mise à jour indéfiniment)</td></tr>
+</table>
+
+<h3>3.2 Comment les fichiers s'engagent les uns les autres</h3>
+<svg viewBox="0 0 700 120" width="100%" class="avoid">
+  <defs><marker id="a3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#d9661f"/></marker></defs>
+  <g font-size="12" text-anchor="middle">
+  <rect x="5" y="30" width="110" height="55" rx="8" fill="#16324f"/><text x="60" y="55" fill="#fff" font-weight="700">Root</text><text x="60" y="72" fill="#cbd5e1" font-size="9.5">clés + seuils</text>
+  <rect x="150" y="30" width="120" height="55" rx="8" fill="#2563eb"/><text x="210" y="55" fill="#fff" font-weight="700">Timestamp</text><text x="210" y="72" fill="#dbeafe" font-size="9.5">SHA-256 du Snapshot</text>
+  <rect x="305" y="30" width="120" height="55" rx="8" fill="#0f766e"/><text x="365" y="55" fill="#fff" font-weight="700">Snapshot</text><text x="365" y="72" fill="#ccfbf1" font-size="9.5">version des Targets</text>
+  <rect x="460" y="30" width="110" height="55" rx="8" fill="#d9661f"/><text x="515" y="55" fill="#fff" font-weight="700">Targets</text><text x="515" y="72" fill="#ffedd5" font-size="9.5">SHA-256 du firmware</text>
+  <rect x="600" y="30" width="95" height="55" rx="8" fill="#475569"/><text x="647" y="55" fill="#fff" font-weight="700">Firmware</text><text x="647" y="72" fill="#e2e8f0" font-size="9.5">256 Kio factice</text>
+  </g>
+  <line x1="115" y1="57" x2="147" y2="57" stroke="#d9661f" stroke-width="2.5" marker-end="url(#a3)"/>
+  <line x1="270" y1="57" x2="302" y2="57" stroke="#d9661f" stroke-width="2.5" marker-end="url(#a3)"/>
+  <line x1="425" y1="57" x2="457" y2="57" stroke="#d9661f" stroke-width="2.5" marker-end="url(#a3)"/>
+  <line x1="570" y1="57" x2="597" y2="57" stroke="#d9661f" stroke-width="2.5" marker-end="url(#a3)"/>
+  <text x="350" y="110" text-anchor="middle" font-size="10.5" fill="#475569">Chaque fichier est signé par les clés que la Root déclare pour son rôle, et pointe vers le suivant.</text>
+</svg>
+
+<div class="box key"><b class="t">Pourquoi 8 signatures</b>
+2 dépôts x 4 rôles = 8 fichiers, chacun signé. Avec un seuil t = 2, il y a 2 signatures par fichier, donc 16. En post-quantique,
+chacune pèse 2 420 octets au lieu de 64 : c'est tout le sujet du projet.</div>
+
+<h3>3.3 Le TAP 21 : comment TUF prévoit les signatures post-quantiques</h3>
+<p>Le <b>TAP 21</b> est une proposition d'évolution de TUF (brouillon, pull request 195 du dépôt
+<code>theupdateframework/taps</code>). Elle dit qu'avec ML-DSA on ne signe pas directement les métadonnées, mais une
+<b>chaîne de pré-signature</b> de 68 octets :</p>
+<pre>pré-signature = "tuf" (0x74 0x75 0x66)  ||  0x01 (version)  ||  SHA-512(métadonnées)
+<span class="c"># 3 + 1 + 64 = 68 octets</span></pre>
+<p>Le préfixe « tuf » est un <b>séparateur de domaine</b> : une signature produite pour TUF ne peut pas être réutilisée dans
+un autre protocole. Ed25519, lui, signe les métadonnées directement (comme dans TUF classique). Dans notre code :
+<code>tap21_presign()</code> dans <code>src/pqlab/schemes.py</code>.</p>
+</div>
+
+<!-- ============================== 4. CONSTRUIT ============================== -->
+<div class="chapter">
+<h2><span class="num">4</span>Ce que nous avons construit</h2>
+<p>Le code est en Python, dans le paquet <code>src/pqlab/</code>. Une seule bibliothèque cryptographique,
+<code>cryptography</code> (version 50.0.2), fournit Ed25519 et ML-DSA-44 : les temps sont donc comparables.</p>
+
+<h3>4.1 Architecture des modules</h3>
+<svg viewBox="0 0 700 260" width="100%" class="avoid">
+  <defs><marker id="a4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#64748b"/></marker></defs>
+  <g font-size="11" text-anchor="middle">
+  <rect x="20" y="200" width="150" height="48" rx="7" fill="#16324f"/><text x="95" y="220" fill="#fff" font-weight="700">schemes.py</text><text x="95" y="237" fill="#cbd5e1" font-size="9.5">Ed25519 · ML-DSA · hybride</text>
+  <rect x="200" y="200" width="150" height="48" rx="7" fill="#16324f"/><text x="275" y="220" fill="#fff" font-weight="700">canon.py</text><text x="275" y="237" fill="#cbd5e1" font-size="9.5">JSON canonique · CBOR</text>
+  <rect x="110" y="130" width="150" height="48" rx="7" fill="#2563eb"/><text x="185" y="150" fill="#fff" font-weight="700">keys.py</text><text x="185" y="167" fill="#dbeafe" font-size="9.5">clés, keyid, seuils</text>
+  <rect x="290" y="130" width="150" height="48" rx="7" fill="#2563eb"/><text x="365" y="150" fill="#fff" font-weight="700">metadata.py</text><text x="365" y="167" fill="#dbeafe" font-size="9.5">générateur 8 fichiers</text>
+  <rect x="470" y="130" width="150" height="48" rx="7" fill="#15803d"/><text x="545" y="150" fill="#fff" font-weight="700">verifier.py</text><text x="545" y="167" fill="#dcfce7" font-size="9.5">client véhicule</text>
+  <rect x="200" y="60" width="150" height="48" rx="7" fill="#b91c1c"/><text x="275" y="80" fill="#fff" font-weight="700">attacks.py</text><text x="275" y="97" fill="#fee2e2" font-size="9.5">12 scénarios</text>
+  <rect x="380" y="60" width="150" height="48" rx="7" fill="#b91c1c"/><text x="455" y="80" fill="#fff" font-weight="700">rotation.py</text><text x="455" y="97" fill="#fee2e2" font-size="9.5">rotation + 5 scénarios</text>
+  <rect x="290" y="5" width="150" height="40" rx="7" fill="#d9661f"/><text x="365" y="23" fill="#fff" font-weight="700">bench.py</text><text x="365" y="38" fill="#ffedd5" font-size="9.5">36 cellules de mesure</text>
+  </g>
+  <g stroke="#64748b" stroke-width="1.5" marker-end="url(#a4)">
+  <line x1="185" y1="178" x2="120" y2="198"/><line x1="185" y1="178" x2="255" y2="198"/>
+  <line x1="365" y1="178" x2="290" y2="198"/><line x1="335" y1="154" x2="262" y2="154"/>
+  <line x1="545" y1="178" x2="340" y2="200"/><line x1="545" y1="178" x2="170" y2="205"/>
+  <line x1="275" y1="108" x2="350" y2="128"/><line x1="300" y1="108" x2="520" y2="128"/>
+  <line x1="455" y1="108" x2="380" y2="128"/><line x1="365" y1="45" x2="290" y2="58"/><line x1="365" y1="45" x2="440" y2="58"/>
+  </g>
+</svg>
+<table>
+<tr><th>Fichier</th><th>Rôle, en une phrase</th><th>Tâches</th></tr>
+<tr><td><code>src/pqlab/schemes.py</code></td><td>Interface commune <code>keygen / sign / verify</code> pour les 3 schémas, pré-hachage TAP 21, contrôle explicite des longueurs.</td><td>Étape 1</td></tr>
+<tr><td><code>src/pqlab/canon.py</code></td><td>Sérialisation canonique : une seule écriture possible des données, en JSON (clés triées, sans espaces, octets en hexadécimal) ou en CBOR déterministe (RFC 8949). Refuse les nombres à virgule.</td><td>D5</td></tr>
+<tr><td><code>src/pqlab/keys.py</code></td><td>Crée les clés de chaque rôle, calcule le <code>keyid</code> (SHA-256 de la clé), gère les seuils 1 et 2.</td><td>T1</td></tr>
+<tr><td><code>src/pqlab/metadata.py</code></td><td>Construit et signe Root, Targets, Snapshot, Timestamp pour un dépôt, et la mise à jour complète (2 dépôts).</td><td>T2 à T4</td></tr>
+<tr><td><code>src/pqlab/verifier.py</code></td><td>Le client « véhicule » : vérification complète, partielle, rotation de la Root, 13 codes d'erreur.</td><td>T9 à T12</td></tr>
+<tr><td><code>src/pqlab/attacks.py</code></td><td>12 scénarios : chacun part d'une mise à jour valide et la modifie comme le ferait un attaquant.</td><td>T13</td></tr>
+<tr><td><code>src/pqlab/rotation.py</code></td><td>Rotation des clés, migration Ed25519 vers hybride, 5 scénarios.</td><td>T12</td></tr>
+<tr><td><code>src/pqlab/bench.py</code></td><td>Prépare les 36 « cellules » de mesure et compte les vérifications.</td><td>T14</td></tr>
+</table>
+
+<h3>4.2 Comment un fichier est signé</h3>
+<svg viewBox="0 0 700 175" width="100%" class="avoid">
+  <defs><marker id="a5" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#16324f"/></marker></defs>
+  <g font-size="11" text-anchor="middle">
+  <rect x="5" y="60" width="110" height="50" rx="7" fill="#eff6ff" stroke="#2563eb"/><text x="60" y="82" font-weight="700">« signed »</text><text x="60" y="98" font-size="9.5">contenu du rôle</text>
+  <rect x="145" y="60" width="120" height="50" rx="7" fill="#eff6ff" stroke="#2563eb"/><text x="205" y="82" font-weight="700">sérialisation</text><text x="205" y="98" font-size="9.5">canonique (canon.py)</text>
+  <rect x="300" y="10" width="160" height="42" rx="7" fill="#64748b"/><text x="380" y="28" fill="#fff" font-weight="700">Ed25519</text><text x="380" y="44" fill="#fff" font-size="9.5">signe les octets tels quels</text>
+  <rect x="300" y="64" width="160" height="42" rx="7" fill="#d9661f"/><text x="380" y="82" fill="#fff" font-weight="700">ML-DSA-44</text><text x="380" y="98" fill="#fff" font-size="9.5">signe "tuf"||01||SHA-512</text>
+  <rect x="300" y="118" width="160" height="42" rx="7" fill="#0f766e"/><text x="380" y="136" fill="#fff" font-weight="700">Hybride</text><text x="380" y="152" fill="#fff" font-size="9.5">sig_Ed25519 || sig_ML-DSA</text>
+  <rect x="495" y="60" width="200" height="50" rx="7" fill="#ecfdf5" stroke="#15803d"/><text x="595" y="80" font-weight="700">fichier {signed, signatures}</text><text x="595" y="97" font-size="9.5">écrit en JSON (hex) ou en CBOR</text>
+  </g>
+  <line x1="115" y1="85" x2="142" y2="85" stroke="#16324f" stroke-width="2" marker-end="url(#a5)"/>
+  <line x1="265" y1="85" x2="297" y2="31" stroke="#16324f" stroke-width="1.6" marker-end="url(#a5)"/>
+  <line x1="265" y1="85" x2="297" y2="85" stroke="#16324f" stroke-width="1.6" marker-end="url(#a5)"/>
+  <line x1="265" y1="85" x2="297" y2="139" stroke="#16324f" stroke-width="1.6" marker-end="url(#a5)"/>
+  <line x1="460" y1="85" x2="492" y2="85" stroke="#16324f" stroke-width="2" marker-end="url(#a5)"/>
+</svg>
+<div class="box info"><b class="t">Pourquoi « canonique » est indispensable</b>
+Une signature porte sur des <b>octets</b>. Le véhicule relit le fichier, <b>re-sérialise</b> la partie <code>signed</code> et doit
+retrouver exactement les mêmes octets que le constructeur. Si l'ordre des champs ou les espaces changeaient, la signature
+serait refusée alors que le contenu est identique. D'où une seule écriture possible par encodage.</div>
+
+<h3>4.3 À quoi ressemble un vrai fichier (Targets du Director, Ed25519, JSON)</h3>
+<pre>{ "signatures": [ { "keyid": "20ef7fb8887466...(64 car.)",
+                   "sig":   "b2a71766ef614b...(128 car.)" } ],
+  "signed": { "_type": "targets", "spec_version": "pqlab-0.1", "version": 1,
+              "expires": "2027-03-08T00:00:00Z",
+              "targets": { "ecu_fw_v2.bin": {
+                  "length": 262144,
+                  "hashes": { "sha256": "2312394bd99545...(64 car.)" },
+                  "custom": { "ecu_id": "SN-0001", "hardware_id": "ECU-BRAKE-01",
+                              "release_counter": 7 } } } } }</pre>
+<p>En ML-DSA-44, la valeur <code>sig</code> fait 4 840 caractères hexadécimaux (2 420 octets) au lieu de 128. En CBOR, les octets
+sont écrits bruts : 2 423 octets (3 octets d'en-tête). C'est pourquoi le JSON coûte environ 2 fois plus que le CBOR sur les
+signatures et les clés.</p>
+
+<h3>4.4 Les six décisions de conception (DECISIONS.md)</h3>
+<table>
+<tr><th>#</th><th>Sujet</th><th>Choix</th></tr>
+<tr><td>D1</td><td>Fichiers du Director</td><td>8 fichiers fixes (4 rôles x 2 dépôts), section 5.3.2 d'Uptane 2.1.0</td></tr>
+<tr><td>D2</td><td>Pré-hachage</td><td>TAP 21 v1 pour ML-DSA ; Ed25519 signe directement ; variante directe gardée pour comparaison</td></tr>
+<tr><td>D3</td><td>Hybride</td><td>Clé composite unique, composition AND (1 344 o / 2 484 o)</td></tr>
+<tr><td>D4</td><td>Seuils et délégations</td><td>Seuils 1 et 2, pas de délégation</td></tr>
+<tr><td>D5</td><td>Format binaire</td><td>CBOR déterministe (RFC 8949)</td></tr>
+<tr><td>D6</td><td>Bibliothèque</td><td><code>pyca/cryptography</code> pour tout (mesures comparables) ; liboqs en option</td></tr>
+</table>
+</div>
+
+<!-- ============================== 5. VÉRIFICATION ============================== -->
+<div class="chapter force">
+<h2><span class="num">5</span>Comment le véhicule vérifie</h2>
+<p>La confiance part de la <b>Root installée à l'usine</b> dans le calculateur. Chaque fichier n'est cru qu'après
+vérification de sa signature avec les clés que cette Root déclare. Au premier échec, la mise à jour est abandonnée avec
+un code d'erreur.</p>
+
+<svg viewBox="0 0 700 470" width="100%" class="avoid">
+  <defs><marker id="a6" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#16324f"/></marker>
+  <marker id="a7" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#b91c1c"/></marker></defs>
+  <g font-size="11.5" text-anchor="middle">
+  <rect x="150" y="5" width="260" height="36" rx="18" fill="#16324f"/><text x="280" y="28" fill="#fff" font-weight="700">Root de confiance (usine)</text>
+  <rect x="150" y="60" width="260" height="40" rx="7" fill="#eff6ff" stroke="#2563eb"/><text x="280" y="78" font-weight="700">1. Rotations de la Root</text><text x="280" y="93" font-size="9.5">signées par l'ancienne ET la nouvelle</text>
+  <rect x="150" y="120" width="260" height="40" rx="7" fill="#eff6ff" stroke="#2563eb"/><text x="280" y="138" font-weight="700">2. Timestamp</text><text x="280" y="153" font-size="9.5">signature, seuil, expiration, version</text>
+  <rect x="150" y="180" width="260" height="40" rx="7" fill="#eff6ff" stroke="#2563eb"/><text x="280" y="198" font-weight="700">3. Snapshot</text><text x="280" y="213" font-size="9.5">taille + SHA-256 = annoncés par Timestamp</text>
+  <rect x="150" y="240" width="260" height="40" rx="7" fill="#eff6ff" stroke="#2563eb"/><text x="280" y="258" font-weight="700">4. Targets</text><text x="280" y="273" font-size="9.5">version = annoncée par Snapshot</text>
+  <rect x="150" y="300" width="260" height="40" rx="7" fill="#fff7ed" stroke="#d9661f"/><text x="280" y="318" font-weight="700">5. Second dépôt (Image)</text><text x="280" y="333" font-size="9.5">étapes 1 à 4 à nouveau</text>
+  <rect x="150" y="360" width="260" height="40" rx="7" fill="#fff7ed" stroke="#d9661f"/><text x="280" y="378" font-weight="700">6. Director = Image ?</text><text x="280" y="393" font-size="9.5">même taille, empreinte, matériel, version</text>
+  <rect x="150" y="420" width="260" height="40" rx="7" fill="#ecfdf5" stroke="#15803d"/><text x="280" y="438" font-weight="700">7. Firmware</text><text x="280" y="453" font-size="9.5">taille + SHA-256 corrects → INSTALLATION</text>
+  </g>
+  <g stroke="#16324f" stroke-width="2" marker-end="url(#a6)">
+  <line x1="280" y1="41" x2="280" y2="58"/><line x1="280" y1="100" x2="280" y2="118"/><line x1="280" y1="160" x2="280" y2="178"/>
+  <line x1="280" y1="220" x2="280" y2="238"/><line x1="280" y1="280" x2="280" y2="298"/><line x1="280" y1="340" x2="280" y2="358"/><line x1="280" y1="400" x2="280" y2="418"/>
+  </g>
+  <g stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a7)">
+  <line x1="410" y1="80" x2="470" y2="80"/><line x1="410" y1="140" x2="470" y2="140"/><line x1="410" y1="200" x2="470" y2="200"/>
+  <line x1="410" y1="260" x2="470" y2="260"/><line x1="410" y1="380" x2="470" y2="380"/><line x1="410" y1="440" x2="470" y2="440"/>
+  </g>
+  <g font-size="10" fill="#b91c1c">
+  <text x="475" y="84">root-version, signature-threshold</text>
+  <text x="475" y="138">signature-threshold, expired,</text><text x="475" y="151">rollback, bad-type</text>
+  <text x="475" y="204">snapshot-mismatch</text>
+  <text x="475" y="264">targets-version-mismatch</text>
+  <text x="475" y="378">director-image-mismatch,</text><text x="475" y="391">ecu-mismatch, release-rollback</text>
+  <text x="475" y="444">image-mismatch</text>
+  </g>
+  <text x="20" y="200" font-size="11" fill="#475569" transform="rotate(-90 20 200)">verify_full() · verifier.py</text>
+</svg>
+
+<h3>5.1 Vérification complète ou partielle</h3>
+<table>
+<tr><th></th><th>Complète (<code>verify_full</code>)</th><th>Partielle (<code>verify_partial</code>)</th></tr>
+<tr><td>Pour qui</td><td>ECU primaire, assez puissant</td><td>Petit ECU secondaire</td></tr>
+<tr><td>Fichiers vérifiés</td><td>6 en régime courant, 8 avec une rotation de Root</td><td>1 : Targets du Director</td></tr>
+<tr><td>Signatures (seuil 1)</td><td>6 à 8</td><td>1</td></tr>
+<tr><td>Sécurité</td><td>Complète (deux dépôts doivent concorder)</td><td>Moindre : ne détecte ni gel, ni mélange, ni désaccord avec l'Image</td></tr>
+</table>
+
+<h3>5.2 Le seuil (threshold)</h3>
+<p>Un rôle peut exiger <b>t</b> signatures valides de <b>clés distinctes</b>. Avec t = 2, un attaquant doit voler deux clés.
+Le vérificateur ne compte qu'une fois une même clé (scénario <code>same_key_twice</code>) et ignore les clés non déclarées par la Root.</p>
+<div class="box warn"><b class="t">Hors périmètre (à dire dans le rapport)</b>
+Pas de serveur réseau, pas de gestion de flotte, pas de délégation de Targets, un seul firmware par dépôt. Le
+vérificateur ne mémorise pas les versions Timestamp/Snapshot/Targets après installation (seule la Root est adoptée).
+Ce sont des choix pour rester dans le sujet (mesurer le coût), pas des oublis.</div>
+</div>
+
+<!-- ============================== 6. ROTATION ============================== -->
+<div class="chapter">
+<h2><span class="num">6</span>La rotation de la Root</h2>
+<p>Un constructeur doit pouvoir <b>changer ses clés</b> (clé volée) ou <b>changer d'algorithme</b> (passer d'Ed25519 à
+l'hybride) sans rappeler les voitures au garage. Il publie une nouvelle Root (version N+1), qui doit être signée :</p>
+<svg viewBox="0 0 700 150" width="100%" class="avoid">
+  <defs><marker id="a8" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#16324f"/></marker></defs>
+  <g font-size="12" text-anchor="middle">
+  <rect x="20" y="40" width="170" height="70" rx="9" fill="#64748b"/><text x="105" y="68" fill="#fff" font-weight="700">Root v1</text><text x="105" y="88" fill="#fff" font-size="10">clés Ed25519</text>
+  <rect x="265" y="40" width="170" height="70" rx="9" fill="#0f766e"/><text x="350" y="68" fill="#fff" font-weight="700">Root v2</text><text x="350" y="88" fill="#fff" font-size="10">clés hybrides</text>
+  <rect x="510" y="40" width="170" height="70" rx="9" fill="#ecfdf5" stroke="#15803d"/><text x="595" y="68" font-weight="700">Véhicule</text><text x="595" y="88" font-size="10">adopte v2 (adopt_root)</text>
+  </g>
+  <line x1="190" y1="75" x2="262" y2="75" stroke="#16324f" stroke-width="2.5" marker-end="url(#a8)"/>
+  <line x1="435" y1="75" x2="507" y2="75" stroke="#16324f" stroke-width="2.5" marker-end="url(#a8)"/>
+  <text x="226" y="30" font-size="10" text-anchor="middle" fill="#475569">signée par</text>
+  <text x="226" y="135" font-size="10" text-anchor="middle" fill="#475569">seuil de clés v1 ET seuil de clés v2</text>
+</svg>
+<ul>
+<li>par un seuil de clés de l'<b>ancienne</b> Root : preuve que le propriétaire légitime autorise le changement ;</li>
+<li>et par un seuil de clés de la <b>nouvelle</b> Root : preuve que les nouvelles clés existent et sont maîtrisées.</li>
+</ul>
+<p>La version doit augmenter d'exactement 1 (code <code>root-version</code> sinon). Une clé commune aux deux Root ne signe qu'une fois.</p>
+
+<h3>6.1 L'histoire racontée par la démonstration (scène 6)</h3>
+<table>
+<tr><th>Étape</th><th>Ce qui se passe</th><th>Résultat</th></tr>
+<tr><td>1</td><td>Parc en Ed25519, l'attaquant quantique forge une mise à jour</td><td class="ko">ACCEPTÉE : l'attaque réussit</td></tr>
+<tr><td>2</td><td>Le constructeur migre la Root vers l'hybride (légitime)</td><td class="ok">ACCEPTÉE : la voiture suit</td></tr>
+<tr><td>3</td><td>L'attaquant retente avec les anciennes clés Ed25519</td><td class="ok">REFUSÉE (signature-threshold)</td></tr>
+<tr><td>4</td><td>Variante : l'attaquant agit AVANT la migration et réécrit lui-même la Root</td><td class="ko">ACCEPTÉE : l'attaque réussit</td></tr>
+</table>
+<div class="box key"><b class="t">Leçon de sécurité</b>
+La rotation ne protège que si les <b>anciennes</b> clés Root ne sont pas encore forgeables au moment où elle a lieu.
+La clé Root est le maillon critique : <b>elle doit passer au post-quantique en premier</b>, avant l'arrivée de l'attaquant.</div>
+</div>
+
+<!-- ============================== 7. ATTAQUES ============================== -->
+<div class="chapter force">
+<h2><span class="num">7</span>Les attaques testées</h2>
+<p>Chaque scénario part d'une mise à jour <b>valide</b>, la modifie comme un attaquant, puis demande au véhicule s'il
+l'accepte. L'attaquant « quantique » est simulé : il connaît les clés privées Ed25519 (il sait donc forger Ed25519),
+mais ne sait pas forger ML-DSA. Résultat de <code>python scripts/attack_matrix.py</code> (CBOR) :</p>
+<table>
+<tr><th style="width:27%">Scénario</th><th>Ce que fait l'attaquant</th><th style="width:13%"><span class="pill p-ed">Ed25519</span></th><th style="width:13%"><span class="pill p-ml">ML-DSA-44</span></th><th style="width:13%"><span class="pill p-hy">Hybride</span></th></tr>
+<tr><td><code>valid_full</code></td><td>rien (contrôle : complète)</td><td class="ok">accepté</td><td class="ok">accepté</td><td class="ok">accepté</td></tr>
+<tr><td><code>valid_partial</code></td><td>rien (contrôle : partielle)</td><td class="ok">accepté</td><td class="ok">accepté</td><td class="ok">accepté</td></tr>
+<tr><td><code>tampered_metadata</code></td><td>modifie un champ des Targets sans re-signer</td><td>rejet sig.</td><td>rejet sig.</td><td>rejet sig.</td></tr>
+<tr><td><code>tampered_image</code></td><td>change 1 bit du firmware</td><td>image-mismatch</td><td>image-mismatch</td><td>image-mismatch</td></tr>
+<tr><td><code>rollback_metadata</code></td><td>ressert un Timestamp plus ancien que celui déjà vu</td><td>rollback</td><td>rollback</td><td>rollback</td></tr>
+<tr><td><code>rollback_release</code></td><td>propose un firmware plus ancien que l'installé</td><td>release-rollback</td><td>release-rollback</td><td>release-rollback</td></tr>
+<tr><td><code>freeze_expired</code></td><td>ressert des métadonnées expirées (gel)</td><td>expired</td><td>expired</td><td>expired</td></tr>
+<tr><td><code>threshold_not_met</code></td><td>seuil 2, retire une signature</td><td>rejet sig.</td><td>rejet sig.</td><td>rejet sig.</td></tr>
+<tr><td><code>same_key_twice</code></td><td>seuil 2, met deux fois la même signature</td><td>rejet sig.</td><td>rejet sig.</td><td>rejet sig.</td></tr>
+<tr><td><code>director_image_mismatch</code></td><td>l'Image décrit un autre firmware que le Director</td><td>dir-img-mismatch</td><td>dir-img-mismatch</td><td>dir-img-mismatch</td></tr>
+<tr style="background:#fef2f2"><td><code>classical_forgery_full</code></td><td>forge les 2 dépôts avec des signatures classiques + firmware malveillant</td><td class="ko">ACCEPTÉ</td><td class="ok">rejet sig.</td><td class="ok">rejet sig.</td></tr>
+<tr style="background:#fef2f2"><td><code>classical_forgery_partial</code></td><td>idem contre un ECU à vérification partielle</td><td class="ko">ACCEPTÉ</td><td class="ok">rejet sig.</td><td class="ok">rejet sig.</td></tr>
+<tr><td colspan="5" style="background:#e2e8f0;font-weight:700">Rotation de la Root</td></tr>
+<tr><td><code>rotation_valid</code></td><td>remplacement légitime des clés Timestamp</td><td class="ok">accepté</td><td class="ok">accepté</td><td class="ok">accepté</td></tr>
+<tr><td><code>rotation_to_hybrid</code></td><td>migration légitime de toutes les clés vers l'hybride</td><td class="ok">accepté</td><td class="ok">accepté</td><td class="ok">accepté</td></tr>
+<tr><td><code>old_key_after_rotation</code></td><td>l'ancienne clé (volée) signe après la rotation</td><td>rejet sig.</td><td>rejet sig.</td><td>rejet sig.</td></tr>
+<tr><td><code>post_migration_forgery</code></td><td>après migration, forgerie avec les anciennes clés</td><td>rejet sig.</td><td>rejet sig.</td><td>rejet sig.</td></tr>
+<tr style="background:#fef2f2"><td><code>rotation_hijack_classical</code></td><td>forge la signature de l'ancienne Root et se donne ses propres clés</td><td class="ko">ACCEPTÉ</td><td class="ok">rejet sig.</td><td class="ok">rejet sig.</td></tr>
+</table>
+<p class="small">« rejet sig. » = code <code>signature-threshold</code> (pas assez de signatures valides). Les mêmes résultats sont
+obtenus en JSON. Tous ces cas sont vérifiés automatiquement par <code>tests/test_attacks.py</code> et
+<code>tests/test_rotation.py</code>.</p>
+<div class="box key"><b class="t">Ce que montre la matrice</b>
+Les protections d'Uptane (versions, expiration, seuils, deux dépôts) fonctionnent pour les trois schémas. La différence
+n'apparaît que face à l'attaquant quantique : <b>seul Ed25519 se fait tromper</b>. C'est la justification de la migration.</div>
+
+<h3>7.1 Les 245 tests</h3>
+<table>
+<tr><th>Fichier de tests</th><th>Nombre</th><th>Ce qu'il vérifie</th></tr>
+<tr><td><code>test_schemes.py</code></td><td>15</td><td>tailles, aller-retour signer/vérifier, hybride refusé si une partie est fausse</td></tr>
+<tr><td><code>test_tap21.py</code></td><td>7</td><td>chaîne de pré-signature TAP 21 (préfixe, version, SHA-512)</td></tr>
+<tr><td><code>test_canon.py</code></td><td>24</td><td>sérialisation canonique : mêmes octets aller-retour, flottants refusés</td></tr>
+<tr><td><code>test_keys_metadata.py</code></td><td>30</td><td>keyid stable, seuils, contenu des 4 rôles, 8 fichiers</td></tr>
+<tr><td><code>test_attacks.py</code></td><td>79</td><td>chaque scénario, pour chaque schéma et chaque encodage</td></tr>
+<tr><td><code>test_rotation.py</code></td><td>48</td><td>chaînes de Root v1, v2, v3, saut de version, retour arrière, migration</td></tr>
+<tr><td><code>test_bench.py</code></td><td>39</td><td>les 36 cellules de mesure sont valides et comptent bien les signatures</td></tr>
+<tr><td><code>test_demo.py</code></td><td>3</td><td>la démonstration s'exécute sans erreur</td></tr>
+</table>
+</div>
+
+<!-- ============================== 8. MÉTHODE ============================== -->
+<div class="chapter">
+<h2><span class="num">8</span>La méthode de mesure</h2>
+<h3>8.1 Ce qu'on mesure : 36 cellules</h3>
+<p>3 schémas x 2 encodages (JSON, CBOR) x 2 seuils (1, 2) x 3 modes :</p>
+<table>
+<tr><th>Mode</th><th>Fichiers transmis</th><th>Signatures vérifiées (seuil 1)</th><th>Situation réelle</th></tr>
+<tr><td><code>complete_rotation</code></td><td>8 (dont une Root v2)</td><td>8</td><td>mise à jour qui change aussi des clés</td></tr>
+<tr><td><code>complete_steady</code></td><td>6 (Root inchangée, non renvoyée)</td><td>6</td><td>mise à jour courante</td></tr>
+<tr><td><code>partial</code></td><td>1</td><td>1</td><td>petit calculateur</td></tr>
+</table>
+<p>Pour chaque cellule : les <b>octets</b> transmis (exacts) et le <b>temps</b> d'une vérification complète, ainsi que la part de
+ce temps passée dans la cryptographie.</p>
+
+<h3>8.2 Le protocole (scripts/bench_verify.py)</h3>
+<div class="step"><div class="n">1</div><div class="b"><b>Échauffement</b> du processeur avant chaque série, ramasse-miettes Python désactivé pendant la mesure.</div></div>
+<div class="step"><div class="n">2</div><div class="b"><b>Mesure entrelacée</b> : les 36 cellules sont mesurées à tour de rôle, dans un ordre aléatoire, par blocs de 20. Ainsi une dérive de la machine (chauffe, autre programme) touche toutes les cellules de la même façon.</div></div>
+<div class="step"><div class="n">3</div><div class="b"><b>1 000 mesures</b> par cellule et par série, <b>3 séries</b>. On garde le minimum, p10, la médiane, p95 et p99.</div></div>
+<div class="step"><div class="n">4</div><div class="b"><b>Statistique de référence : la médiane</b>. Stabilité = écart entre les médianes des séries ; la campagne est acceptée si l'écart reste sous environ 10 %.</div></div>
+
+<h3>8.3 Une étape importante à raconter : la première campagne a été rejetée</h3>
+<div class="box warn"><b class="t">Démarche expérimentale honnête (très bon pour le rapport)</b>
+La première version du banc mesurait les cellules l'une après l'autre. Le contrôle de stabilité a montré un écart
+maximal de <b>160 %</b> entre séries (35 cellules sur 36 au-dessus de 10 %) : inutilisable. Ces données sont gardées dans
+<code>results/archive/bench_verify_v1_rejetee.csv</code>. La méthode a été corrigée (mesure entrelacée) et le minimum,
+d'abord envisagé, s'est révélé moins stable que la médiane sur cette machine. Résultat de la campagne finale :
+<b>écart maximal 9,8 %</b>, aucune cellule au-dessus de 10 %.</div>
+
+<h3>8.4 Environnement de mesure</h3>
+<table>
+<tr><th>Élément</th><th>Valeur</th></tr>
+<tr><td>Machine</td><td>portable, Windows 11 (10.0.26300)</td></tr>
+<tr><td>Python</td><td>3.15.2</td></tr>
+<tr><td>Bibliothèque</td><td>cryptography 50.0.2, cbor2 6.3.0 (toutes les versions dans <code>requirements.lock</code>)</td></tr>
+<tr><td>Firmware factice</td><td>256 Kio (262 144 octets)</td></tr>
+<tr><td>Campagne finale</td><td>identifiant <code>20261209-170113</code>, label <code>final</code>, fichier <code>results/bench_verify_v2.csv</code></td></tr>
+</table>
+</div>
+
+<!-- ============================== 9. RÉSULTATS ============================== -->
+<div class="chapter force">
+<h2><span class="num">9</span>Les résultats</h2>
+
+<h3>9.1 Taille des 8 fichiers (seuil 1, complète avec rotation)</h3>
+<table>
+<tr><th>Schéma</th><th>Encodage</th><th>Total</th><th>Signatures</th><th>Clés</th><th>Surcoût hex</th><th>Structure</th><th>Rapport à Ed25519</th></tr>
+<tr><td><span class="pill p-ed">Ed25519</span></td><td>JSON</td><td>5 837 o</td><td>512</td><td>256</td><td>768</td><td>4 301</td><td>x1</td></tr>
+<tr><td><span class="pill p-ed">Ed25519</span></td><td>CBOR</td><td>4 387 o</td><td>512</td><td>256</td><td>0</td><td>3 619</td><td>x1</td></tr>
+<tr><td><span class="pill p-ml">ML-DSA-44</span></td><td>JSON</td><td>64 039 o</td><td>19 360</td><td>10 496</td><td>29 856</td><td>4 327</td><td><b>x11,0</b></td></tr>
+<tr><td><span class="pill p-ml">ML-DSA-44</span></td><td>CBOR</td><td>33 515 o</td><td>19 360</td><td>10 496</td><td>0</td><td>3 659</td><td><b>x7,6</b></td></tr>
+<tr><td><span class="pill p-hy">Hybride</span></td><td>JSON</td><td>65 759 o</td><td>19 872</td><td>10 752</td><td>30 624</td><td>4 511</td><td><b>x11,3</b></td></tr>
+<tr><td><span class="pill p-hy">Hybride</span></td><td>CBOR</td><td>34 467 o</td><td>19 872</td><td>10 752</td><td>0</td><td>3 843</td><td><b>x7,9</b></td></tr>
+</table>
+<p>Les octets de signatures et de clés correspondent exactement au calcul théorique 8 x t x taille (colonne « théorie »
+de <code>generate_repos.py</code>). Le total grossit de x7,6 à x11, bien moins que x38 : la <b>structure</b> (noms de champs,
+identifiants, empreintes, dates), environ 4 Ko, ne grossit pas. En JSON, l'écriture hexadécimale double les signatures et clés.</p>
+
+<h3>9.2 Temps de vérification (seuil 1, médiane, en microsecondes)</h3>
+<table>
+<tr><th>Mode</th><th>Encodage</th><th><span class="pill p-ed">Ed25519</span></th><th><span class="pill p-ml">ML-DSA-44</span></th><th><span class="pill p-hy">Hybride</span></th><th>ML / Ed</th><th>Hyb / Ed</th></tr>
+<tr><td>Complète + rotation (8)</td><td>CBOR</td><td>1 690</td><td>2 289</td><td>3 286</td><td>x1,35</td><td>x1,94</td></tr>
+<tr><td>Complète courante (6)</td><td>CBOR</td><td>1 117</td><td>1 538</td><td>2 277</td><td>x1,38</td><td>x2,04</td></tr>
+<tr><td>Partielle (1)</td><td>CBOR</td><td>211</td><td>274</td><td>394</td><td>x1,30</td><td>x1,87</td></tr>
+<tr><td>Complète + rotation (8)</td><td>JSON</td><td>1 554</td><td>2 566</td><td>3 651</td><td>x1,65</td><td>x2,35</td></tr>
+<tr><td>Complète courante (6)</td><td>JSON</td><td>1 066</td><td>1 648</td><td>2 405</td><td>x1,55</td><td>x2,26</td></tr>
+<tr><td>Partielle (1)</td><td>JSON</td><td>198</td><td>274</td><td>400</td><td>x1,39</td><td>x2,02</td></tr>
+</table>
+<p class="small">Source : <code>results/summary_bench.csv</code>, colonne <code>total_median_us</code>. Avec le seuil 2, les rapports montent
+jusqu'à x1,79 (ML-DSA-44) et x2,62 (hybride) en temps, x15,0 et x15,4 en octets.</p>
+
+<figure><img src="../../results/figures/fig3_octets_vs_temps.png"><figcaption>Figure 3 (centrale) : surcoût par rapport à Ed25519, en temps (bleu foncé) et en octets (orange), échelle logarithmique.</figcaption></figure>
+</div>
+
+<div class="chapter">
+<h3>9.3 Les cinq résultats solides</h3>
+<div class="step"><div class="n">1</div><div class="b"><b>Le surcoût est surtout en octets.</b> ML-DSA-44 : x1,3 à x1,8 en temps, mais x7 à x15 en octets.</div></div>
+<div class="step"><div class="n">2</div><div class="b"><b>Le temps cryptographique suit l'arithmétique des signatures.</b> Le rapport mesuré / prédit (n x une vérification) vaut entre 0,96 et 1,07 sur les 36 cellules : le sujet demandait cette « comparaison avec l'arithmétique des 8 signatures ».</div></div>
+<div class="step"><div class="n">3</div><div class="b"><b>Mais l'arithmétique sous-estime le temps total</b> : 13 à 43 % du temps n'est pas de la cryptographie (décodage, re-sérialisation, contrôles, SHA). Cette part est la plus forte pour Ed25519 (sa signature est si rapide que le reste domine).</div></div>
+<div class="step"><div class="n">4</div><div class="b"><b>L'hybride coûte peu en octets</b> (+2,3 à +2,8 % par rapport à ML-DSA-44), <b>mais environ x1,45 en temps</b> : il vérifie deux signatures.</div></div>
+<div class="step"><div class="n">5</div><div class="b"><b>La vérification partielle</b> est environ 5,6 fois plus rapide et transmet 5,9 fois moins d'octets que la complète courante (ML-DSA-44, CBOR).</div></div>
+
+<h3>9.4 Résultats secondaires</h3>
+<ul>
+<li><b>Seuil 2 contre seuil 1</b> : environ x1,95 en octets pour ML-DSA-44 et l'hybride, mais seulement x1,66 à x1,87 en temps (coûts fixes).</li>
+<li><b>Rotation contre courante</b> : environ x1,5 en temps et x2,1 en octets en ML-DSA-44 ; les deux fichiers Root contiennent chacun 4 clés de 1 312 octets.</li>
+<li><b>JSON contre CBOR</b> : effet net sur les octets (x1,3 à x1,4 pour Ed25519, x1,9 pour les post-quantiques), aucun effet significatif sur le temps.</li>
+</ul>
+
+<div class="grid2">
+<figure><img src="../../results/figures/fig1_octets.png"><figcaption>Figure 1 : octets transmis par schéma, encodage et mode.</figcaption></figure>
+<figure><img src="../../results/figures/fig4_linearite.png"><figcaption>Figure 4 : temps cryptographique en fonction du nombre de signatures (prédit contre mesuré).</figcaption></figure>
+</div>
+<figure><img src="../../results/figures/fig2_temps.png" style="max-height:200px"><figcaption>Figure 2 : temps de vérification décomposé (signatures / reste).</figcaption></figure>
+
+<div class="box danger"><b class="t">À ne pas écrire dans le rapport</b>
+<ul style="margin:3px 0 0 16px;padding:0">
+<li>Aucune conclusion sur l'effet de l'encodage sur le <b>temps</b> : les écarts JSON/CBOR (x0,92 à x1,12) sont du niveau du bruit et changent de sens selon le schéma.</li>
+<li>Aucune extrapolation vers un calculateur de voiture : sur un microcontrôleur, ML-DSA pourrait coûter bien plus que x1,3.</li>
+<li>Ne pas comparer des écarts inférieurs à environ 10 % entre cellules (bruit résiduel).</li>
+<li>Ne pas faire un titre des « x15 » en octets au seuil 2 : ils comparent des configurations très différentes.</li>
+<li>Ne pas utiliser la colonne « minimum » de l'ancienne campagne.</li>
+</ul></div>
+</div>
+
+<!-- ============================== 10. INSTALLER ============================== -->
+<div class="chapter force">
+<h2><span class="num">10</span>Installer et tout relancer de zéro</h2>
+<div class="box info"><b class="t">Ce qu'il te faut</b>
+Python 3.12 ou plus récent (le projet a été mesuré avec 3.15.2), Git, et l'accès au dépôt GitHub (le propriétaire doit
+t'ajouter comme collaborateur si le dépôt est privé). Sous Windows, utilise <b>Git Bash</b>.</div>
+
+<div class="step"><div class="n">1</div><div class="b"><b>Récupérer le code</b>
+<pre>git clone https://github.com/zkrmyeyes/pqc-uptane-lab.git
+cd pqc-uptane-lab</pre></div></div>
+
+<div class="step"><div class="n">2</div><div class="b"><b>Créer l'environnement virtuel</b> (un dossier <code>.venv</code> propre au projet, pour ne pas mélanger les versions)
+<pre>python -m venv .venv
+source .venv/Scripts/activate        <span class="c"># Git Bash ; PowerShell : .venv\Scripts\Activate.ps1</span></pre>
+L'invite doit commencer par <code>(.venv)</code>. Si PowerShell refuse : <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> une fois.</div></div>
+
+<div class="step"><div class="n">3</div><div class="b"><b>Installer les versions exactes</b>
+<pre>pip install -r requirements.lock</pre></div></div>
+
+<div class="step"><div class="n">4</div><div class="b"><b>Lancer les tests</b>
+<pre>python -m pytest -q tests
+<span class="ok">245 passed in 6s</span></pre>
+Si <code>UnsupportedAlgorithm</code> apparaît : <code>pip install -U cryptography</code> (il faut la version 47 ou plus pour ML-DSA).</div></div>
+
+<div class="step"><div class="n">5</div><div class="b"><b>Voir les tailles des signatures</b> (étape 1 du projet)
+<pre>python scripts/step1_primitives.py --runs 300 --repeat 2</pre></div></div>
+
+<div class="step"><div class="n">6</div><div class="b"><b>Générer les 48 fichiers de métadonnées</b> (8 fichiers x 3 schémas x 2 encodages) et le tableau théorie contre réalité
+<pre>python scripts/generate_repos.py                <span class="c"># puis --threshold 2</span></pre>
+Ouvre <code>results/repos/ed25519/t1/json/director/targets.json</code> pour voir un vrai fichier.</div></div>
+
+<div class="step"><div class="n">7</div><div class="b"><b>La matrice d'attaques</b>
+<pre>python scripts/attack_matrix.py                 <span class="c"># --encoding json pour le JSON</span>
+...
+<span class="ok">Resultats conformes aux attentes.</span></pre></div></div>
+
+<div class="step"><div class="n">8</div><div class="b"><b>(Facultatif, long) Refaire les mesures</b>
+<pre>python scripts/bench_verify.py --runs 200 --repeat 2 --label essai      <span class="c"># essai, 3 à 5 min</span>
+python scripts/analyze_bench.py --label essai
+python scripts/plots.py</pre>
+<div class="box warn" style="margin-top:4px"><b class="t">Attention</b> Pour le rapport, garde les chiffres de la campagne <b>finale</b> déjà présente
+(<code>--label final</code>). Les nouvelles mesures s'<b>ajoutent</b> au CSV ; <code>analyze_bench.py</code> et <code>plots.py</code>
+réécrivent <code>summary_bench.csv</code> et les figures. Pour revenir aux chiffres officiels :
+<code>python scripts/analyze_bench.py --label final</code> puis <code>python scripts/plots.py</code>.</div></div></div>
+
+<div class="step"><div class="n">9</div><div class="b"><b>La démonstration</b>
+<pre>python scripts/demo.py</pre></div></div>
+</div>
+
+<!-- ============================== 11. DÉMO ============================== -->
+<div class="chapter">
+<h2><span class="num">11</span>La démonstration (scripts/demo.py)</h2>
+<p>Un script guidé, conçu pour être lu à voix haute. Chaque scène affiche un court texte puis un résultat calculé
+<b>en direct</b> par le code du projet ; on appuie sur Entrée pour passer à la suivante.</p>
+<table>
+<tr><th>Scène</th><th>Ce qu'on montre</th><th>Ce qu'on dit</th></tr>
+<tr><td>1. Les trois signatures</td><td>clés, signatures, message modifié refusé</td><td>« La signature post-quantique est 38 fois plus grosse. »</td></tr>
+<tr><td>2. Une mise à jour = 8 fichiers</td><td>un vrai fichier Targets, tailles JSON et CBOR</td><td>« 2 dépôts x 4 rôles, donc 8 signatures. »</td></tr>
+<tr><td>3. La voiture vérifie</td><td>mise à jour acceptée en complète et en partielle</td><td>« Complète : 6 à 8 signatures ; partielle : une seule. »</td></tr>
+<tr><td>4. On attaque notre système</td><td>tableau des scénarios x 3 schémas</td><td>« Tout est refusé, sauf l'attaque quantique contre Ed25519. »</td></tr>
+<tr><td>5. Le moment fort</td><td>signature hybride forgée, partie par partie</td><td>« Ed25519 valide, ML-DSA fausse : refusée. »</td></tr>
+<tr><td>6. Changer les clés</td><td>histoire en 4 temps (chapitre 6)</td><td>« La Root doit migrer en premier. »</td></tr>
+<tr><td>7. Combien ça coûte</td><td>octets en direct et mesure rapide</td><td>« Surtout des octets, peu de calcul. »</td></tr>
+<tr><td>8. À retenir</td><td>cinq phrases et les limites</td><td>la conclusion orale</td></tr>
+</table>
+
+<h3>11.1 Options</h3>
+<table>
+<tr><th>Commande</th><th>Usage</th></tr>
+<tr><td><code>python scripts/demo.py</code></td><td>démonstration complète avec pauses (soutenance)</td></tr>
+<tr><td><code>python scripts/demo.py --no-pause</code></td><td>d'une traite, pour enregistrer la vidéo de secours</td></tr>
+<tr><td><code>python scripts/demo.py --scene 5</code></td><td>une seule scène</td></tr>
+<tr><td><code>python scripts/demo.py --encoding cbor</code></td><td>format binaire au lieu du JSON lisible</td></tr>
+<tr><td><code>python scripts/demo.py --no-timing</code></td><td>saute la mesure rapide de la scène 7</td></tr>
+<tr><td><code>python scripts/demo.py --open-figure</code></td><td>ouvre la figure 3 (Windows)</td></tr>
+<tr><td><code>--color</code> / <code>--no-color</code></td><td>forcer ou couper les couleurs du terminal</td></tr>
+</table>
+
+<h3>11.2 Selon le temps disponible</h3>
+<div class="grid3">
+<div class="kpi"><div class="v" style="font-size:15pt">3 min</div><div class="l">scènes 4, 5 et 8</div></div>
+<div class="kpi"><div class="v" style="font-size:15pt">6 min</div><div class="l">scènes 1, 2, 4, 5, 6, 8</div></div>
+<div class="kpi"><div class="v" style="font-size:15pt">8 min</div><div class="l">toutes les scènes</div></div>
+</div>
+<div class="box warn"><b class="t">À savoir avant de présenter</b>
+La mesure rapide de la scène 7 est <b>indicative</b> (300 essais, une passe) et peut donner un rapport plus faible que
+la campagne complète (par exemple x1,1 au lieu de x1,3). La scène le dit elle-même ; si tu préfères éviter la question,
+lance avec <code>--no-timing</code>. Prévois une <b>vidéo de secours</b> (<code>--no-pause</code>, enregistrée avec Windows + G).</div>
+</div>
+
+<!-- ============================== 12. RAPPORT ============================== -->
+<div class="chapter force">
+<h2><span class="num">12</span>Écrire le rapport</h2>
+<h3>12.1 Plan proposé et où trouver la matière</h3>
+<table>
+<tr><th style="width:24%">Section</th><th>Contenu</th><th style="width:30%">Sources dans ce guide et le dépôt</th></tr>
+<tr><td>1. Contexte</td><td>Mises à jour OTA, menace quantique (Shor, Grover), durée de vie d'un véhicule</td><td>Chap. 1 et 2</td></tr>
+<tr><td>2. Uptane et TUF</td><td>Deux dépôts, quatre rôles, vérification complète et partielle</td><td>Chap. 3, schémas 3 et 3.2</td></tr>
+<tr><td>3. Schémas retenus</td><td>Ed25519, ML-DSA-44, hybride AND, tailles</td><td>Chap. 2.4, 2.5 ; <code>schemes.py</code></td></tr>
+<tr><td>4. Conformité au TAP 21</td><td>Version du brouillon, ce qui est conforme, tableau des écarts</td><td>Chap. 3.3 et 12.2</td></tr>
+<tr><td>5. Conception</td><td>Générateur, format, sérialisation canonique, vérificateur, rotation</td><td>Chap. 4 à 6 ; <code>DECISIONS.md</code>, <code>docs/FORMAT.md</code></td></tr>
+<tr><td>6. Validation fonctionnelle</td><td>Seuils, rotation, matrice des 17 scénarios, 245 tests</td><td>Chap. 7</td></tr>
+<tr><td>7. Méthodologie de mesure</td><td>36 cellules, protocole, campagne rejetée puis corrigée, stabilité</td><td>Chap. 8</td></tr>
+<tr><td>8. Résultats</td><td>Tableaux des octets et des temps, figures 1 à 4</td><td>Chap. 9 ; <code>results/</code></td></tr>
+<tr><td>9. Discussion</td><td>Ce qui est exact par construction (octets) contre ce qui dépend de la machine (temps)</td><td>Chap. 9.3, 9.4 et l'encadré rouge</td></tr>
+<tr><td>10. Limites et perspectives</td><td>Portable contre calculateur, format minimal, attaquant simulé, ML-DSA-65/87, LMS, valeur microcontrôleur (pqm4), transport CAN</td><td>Chap. 12.3</td></tr>
+</table>
+
+<h3>12.2 Écarts connus avec le TAP 21 (à mettre dans la section 4)</h3>
+<table>
+<tr><th>Point</th><th>TAP 21 (brouillon)</th><th>Notre projet</th><th>Statut</th></tr>
+<tr><td>Pré-hachage</td><td>"tuf" || 0x01 || SHA-512, ML-DSA pur, contexte vide</td><td>identique</td><td><span class="pill p-done">conforme</span></td></tr>
+<tr><td>Jeux de paramètres</td><td>ML-DSA-44, 65 et 87</td><td>ML-DSA-44 seulement</td><td><span class="pill p-todo">écart</span></td></tr>
+<tr><td>Format des clés</td><td>PEM</td><td>hexadécimal (JSON) / octets bruts (CBOR)</td><td><span class="pill p-todo">écart</span></td></tr>
+<tr><td>Encodage</td><td>JSON canonique</td><td>JSON canonique + extension CBOR</td><td><span class="pill p-part">extension</span></td></tr>
+<tr><td>Hybride</td><td>non prévu</td><td>clé composite propre au projet (<code>hybrid-ed25519-ml-dsa</code>)</td><td><span class="pill p-part">extension</span></td></tr>
+</table>
+
+<h3>12.3 Les limites, à écrire honnêtement</h3>
+<ul>
+<li><b>Machine</b> : temps mesurés sur un portable Windows, pas sur un calculateur de véhicule. Ils servent à comparer les schémas entre eux. Les octets, eux, sont exacts par construction.</li>
+<li><b>Format minimal</b> : un firmware par dépôt, pas de délégation. Avec plusieurs images, la structure grandirait mais pas les signatures : le surcoût relatif en octets serait plus faible.</li>
+<li><b>Attaquant simulé</b> : on suppose qu'il connaît les clés privées Ed25519 et ne sait pas forger ML-DSA.</li>
+<li><b>Norme en mouvement</b> : TAP 21 est un brouillon ; noter la date de consultation et le hash du dernier commit de la PR 195.</li>
+</ul>
+
+<h3>12.4 Les remarques de l'encadrante connues à ce jour</h3>
+<table>
+<tr><th>Remarque</th><th>Ce qui y répond</th><th>Statut</th></tr>
+<tr><td>Conformité au TAP 21 : documenter précisément la version suivie</td><td>Chap. 3.3 et 12.2 ; reste à noter le hash du commit de la PR 195 et à mettre à jour <code>DECISIONS.md</code></td><td><span class="pill p-part">en partie</span></td></tr>
+<tr><td>Validation fonctionnelle du client (seuils, rotation, attaques)</td><td>245 tests, 17 scénarios, chap. 7</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Distinguer résultats expérimentaux et conclusions générales</td><td>Chap. 9 (encadré rouge) et 12.3 ; à rédiger dans le rapport</td><td><span class="pill p-part">à rédiger</span></td></tr>
+</table>
+<p class="small">La liste complète des remarques de l'encadrante sera vérifiée point par point quand elle sera disponible.</p>
+
+<div class="box tip"><b class="t">Conseil de rédaction</b>
+Écris avec tes mots : le jury posera des questions. Pour chaque chiffre du rapport, cite le fichier d'où il vient
+(<code>summary_bench.csv</code>, sortie de <code>generate_repos.py</code>…). Dis « sur un portable » chaque fois que tu parles de temps.</div>
+</div>
+
+<!-- ============================== 13. RESTE ============================== -->
+<div class="chapter">
+<h2><span class="num">13</span>Ce qui reste à faire</h2>
+<h3>13.1 Où en est le projet</h3>
+<table>
+<tr><th>Bloc</th><th>Tâches</th><th>Statut</th></tr>
+<tr><td>Primitives et TAP 21</td><td>Étape 1, pré-hachage</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Générateur 8 fichiers, JSON et CBOR, seuils 1 et 2</td><td>T1 à T6</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Vérificateur complet et partiel</td><td>T9 à T11</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Rotation de la Root, attaques</td><td>T12, T13</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Banc de mesure, analyse, figures</td><td>T14, T16, T17</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Démonstration</td><td>T18</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>README et dépôt GitHub</td><td>T21</td><td><span class="pill p-done">fait</span></td></tr>
+<tr><td>Gel du format : mettre <code>docs/FORMAT.md</code> à jour (il décrit encore le brouillon v0) et écrire « gelé le … »</td><td>T7</td><td><span class="pill p-todo">à faire</span></td></tr>
+<tr><td>Documenter la version du TAP 21 dans <code>DECISIONS.md</code> (hash du commit, date, cases à cocher)</td><td>remarque encadrante</td><td><span class="pill p-todo">à faire</span></td></tr>
+<tr><td>Rapport, diapositives, 3 répétitions, vidéo de secours</td><td>T19, T20</td><td><span class="pill p-todo">à faire</span></td></tr>
+<tr><td>(Souhaitable) ML-DSA-65 et 87 pour réduire l'écart au TAP 21</td><td>bonus</td><td><span class="pill p-part">optionnel</span></td></tr>
+</table>
+
+<h3>13.2 Calendrier jusqu'à la soutenance</h3>
+<svg viewBox="0 0 700 110" width="100%" class="avoid">
+  <g font-size="11" text-anchor="middle">
+  <rect x="5" y="25" width="165" height="45" rx="6" fill="#2563eb"/><text x="87" y="44" fill="#fff" font-weight="700">15 – 17 déc.</text><text x="87" y="60" fill="#fff" font-size="10">rédaction du rapport</text>
+  <rect x="175" y="25" width="120" height="45" rx="6" fill="#0f766e"/><text x="235" y="44" fill="#fff" font-weight="700">18 déc.</text><text x="235" y="60" fill="#fff" font-size="10">relecture, envoi</text>
+  <rect x="300" y="25" width="200" height="45" rx="6" fill="#d9661f"/><text x="400" y="44" fill="#fff" font-weight="700">19 – 21 déc.</text><text x="400" y="60" fill="#fff" font-size="10">diapositives, 3 répétitions, vidéo</text>
+  <rect x="505" y="25" width="190" height="45" rx="6" fill="#b91c1c"/><text x="600" y="44" fill="#fff" font-weight="700">mardi 22 déc., 13h30</text><text x="600" y="60" fill="#fff" font-size="10">soutenance</text>
+  </g>
+  <text x="350" y="95" text-anchor="middle" font-size="10" fill="#475569">Date limite d'envoi du rapport au jury : à confirmer avec l'encadrante.</text>
+</svg>
+
+<h3>13.3 Questions probables du jury</h3>
+<table>
+<tr><th>Question</th><th>Éléments de réponse</th></tr>
+<tr><td>Pourquoi ML-DSA-44 et pas SLH-DSA ou LMS ?</td><td>Sans état, plus petit jeu ML-DSA, prévu par le TAP 21 ; LMS est à état (risque de réutilisation), SLH-DSA beaucoup plus gros. Perspectives.</td></tr>
+<tr><td>Pourquoi l'hybride si ML-DSA suffit ?</td><td>ML-DSA est récent ; l'AND protège si l'un des deux est cassé, pour +2 à 3 % d'octets.</td></tr>
+<tr><td>Vos temps valent-ils pour une voiture ?</td><td>Non : portable. Ils comparent les schémas. Les octets sont exacts. Valeur microcontrôleur = perspective (pqm4).</td></tr>
+<tr><td>Pourquoi CBOR ?</td><td>Standard (RFC 8949), déterministe, octets bruts : environ 2 fois moins d'octets que le JSON hexadécimal sur les signatures.</td></tr>
+<tr><td>Comment être sûr des mesures ?</td><td>Mesure entrelacée, 3 séries de 1 000, médiane, écart maximal 9,8 % ; première campagne rejetée par ce contrôle.</td></tr>
+<tr><td>Que se passe-t-il si l'attaquant a déjà l'ordinateur quantique ?</td><td>Scénario <code>rotation_hijack_classical</code> : il peut détourner la rotation. D'où : migrer la Root en premier, tôt.</td></tr>
+</table>
+</div>
+
+<!-- ============================== 14. GLOSSAIRE ============================== -->
+<div class="chapter force">
+<h2><span class="num">14</span>Glossaire</h2>
+<table>
+<tr><th style="width:22%">Terme</th><th>Définition simple</th></tr>
+<tr><td>OTA</td><td>Over-The-Air : mise à jour logicielle à distance, sans passer au garage.</td></tr>
+<tr><td>ECU</td><td>Electronic Control Unit : un calculateur de la voiture (freins, moteur…). Primaire = passerelle qui reçoit la mise à jour ; secondaire = petit calculateur.</td></tr>
+<tr><td>Firmware</td><td>Logiciel embarqué stocké dans la mémoire d'un calculateur.</td></tr>
+<tr><td>TUF</td><td>The Update Framework : cadre de sécurité des mises à jour logicielles (rôles, seuils, expiration).</td></tr>
+<tr><td>Uptane</td><td>Adaptation de TUF à l'automobile, avec deux dépôts (Director et Image).</td></tr>
+<tr><td>Director / Image</td><td>Image : catalogue des firmwares. Director : instructions par véhicule.</td></tr>
+<tr><td>Root, Targets, Snapshot, Timestamp</td><td>Les 4 rôles : clés autorisées ; fiche du firmware ; versions ; fraîcheur.</td></tr>
+<tr><td>Seuil (threshold)</td><td>Nombre minimal de signatures valides de clés distinctes exigé pour un rôle.</td></tr>
+<tr><td>Rotation de la Root</td><td>Remplacement des clés de confiance par une nouvelle Root signée par l'ancienne et la nouvelle.</td></tr>
+<tr><td>Rollback</td><td>Attaque qui ressert une version plus ancienne (et vulnérable).</td></tr>
+<tr><td>Gel (freeze)</td><td>Attaque qui empêche de voir les nouvelles mises à jour en resservant d'anciennes métadonnées.</td></tr>
+<tr><td>Ed25519</td><td>Signature classique sur courbe elliptique : petite et rapide, cassable par Shor.</td></tr>
+<tr><td>ML-DSA (FIPS 204)</td><td>Signature post-quantique fondée sur les réseaux euclidiens (ex-Dilithium). ML-DSA-44 = plus petit jeu.</td></tr>
+<tr><td>Hybride (AND)</td><td>Deux signatures concaténées ; valide seulement si les deux le sont.</td></tr>
+<tr><td>TAP 21</td><td>Proposition (brouillon) pour ajouter les signatures post-quantiques à TUF.</td></tr>
+<tr><td>Pré-hachage</td><td>On signe l'empreinte (SHA-512) des données, précédée de « tuf » et d'un numéro de version.</td></tr>
+<tr><td>Séparateur de domaine</td><td>Préfixe (« tuf ») qui empêche de réutiliser une signature dans un autre protocole.</td></tr>
+<tr><td>Sérialisation canonique</td><td>Une seule façon d'écrire des données en octets, pour que signataire et vérificateur obtiennent les mêmes octets.</td></tr>
+<tr><td>CBOR</td><td>Format binaire compact (RFC 8949), équivalent binaire du JSON.</td></tr>
+<tr><td>keyid</td><td>Identifiant d'une clé : SHA-256 de sa description canonique.</td></tr>
+<tr><td>Médiane, p95, p99</td><td>Valeur du milieu ; valeurs sous lesquelles se trouvent 95 % et 99 % des mesures.</td></tr>
+<tr><td>Shor / Grover</td><td>Algorithmes quantiques : Shor casse RSA et les courbes elliptiques ; Grover accélère seulement la recherche exhaustive.</td></tr>
+</table>
+
+<h3>Références</h3>
+<ul class="small">
+<li>Uptane Standard 2.1.0 : uptane.org/docs/latest/standard/uptane-standard</li>
+<li>TUF specification : theupdateframework.github.io/specification/latest</li>
+<li>TAP 21 (brouillon) : github.com/theupdateframework/taps/pull/195</li>
+<li>NIST FIPS 204, ML-DSA : csrc.nist.gov/pubs/fips/204/final</li>
+<li>RFC 8949, CBOR : rfc-editor.org/rfc/rfc8949</li>
+<li>pyca/cryptography (ML-DSA) : cryptography.io</li>
+</ul>
+
+</div>
+
+</body>
+</html>
